@@ -29,9 +29,15 @@ Ichiji uses a single Android app module with Kotlin, Compose and Material 3. The
 - The manual action and worker share a serialized wallpaper service. Each attempt reads the current local date and resolves it through `DailyKanji`, which reads the current active levels. The bitmap renderer shares Home’s display meaning filter, reads the bundled Noto Sans JP font and applies the bitmap through `WallpaperManager.FLAG_LOCK`.
 - The first update targets the next local start of day. After each completed attempt sequence, the worker updates its existing WorkManager request to the next calendar rollover. Android clock and time-zone changes make the existing request eligible for a catch-up check. WorkManager handles backoff and may defer all runs.
 
+## Iteration 4
+
+- Three Glance providers expose small, medium and wide launcher entries. The shared layout adapts to the host’s dimensions and resolves its kanji via `DailyKanji` and `LocalCalendar`. Drawable resources provide light and dark translucent gradients. The guide verifies lock-screen placement when Android reports the keyguard host category on a bound Ichiji widget.
+- A unique periodic WorkManager request targets local midnight for widgets. Saving active levels, clock changes and app updates queue a one-time Glance refresh. Both paths recalculate the next rollover. The rollover worker removes its periodic request when it finds no installed Ichiji widget.
+- Preferences DataStore stores the notification opt-in, local time, earliest eligible delivery and last delivered local date. A separate unique periodic worker resolves the current kanji when it runs and checks runtime, app and channel notification permissions. It realigns to the next local reminder slot after each run. Clock or time-zone changes reset the schedule to the next available local slot.
+- Widget and notification intents carry the displayed kanji literal to the existing detail screen. The activity handles initial delivery and new intents in an existing task.
+
 ## Planned boundaries
 
 - `ui` uses Compose and MVVM. ViewModels call domain use cases and expose observable screen state with Kotlin Flow.
 - `domain` owns learning models, repository contracts, daily selection and review scheduling. Keep Android and persistence types outside this layer.
 - `data` implements repository contracts using Room for the seeded kanji catalog and learning progress, and Preferences DataStore for settings. Hilt wires implementations at the Android boundary.
-- The widget and notification should consume the same daily selection as Home and the wallpaper worker. Widget placement depends on host support.

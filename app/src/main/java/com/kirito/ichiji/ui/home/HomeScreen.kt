@@ -95,6 +95,8 @@ internal fun HomeScreen(
             Text(stringResource(R.string.browse_all))
         }
         WallpaperControls(viewModel, canApply = kanji != null)
+        WidgetGuide(viewModel)
+        DailyNotificationControls(viewModel)
     }
 }
 

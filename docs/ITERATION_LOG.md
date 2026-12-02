@@ -1,5 +1,19 @@
 # Iteration log
 
+## 2026-12-02 · Iteration 4
+
+**Goal** — Show the shared daily kanji in three widget sizes and an opt-in notification.
+
+**Completed** — Added resizable Glance widgets with translucent light and dark backgrounds, readable labels and a link to the displayed kanji’s details. Home guides users through placement and confirms a keyguard widget when Android reports one. WorkManager refreshes widgets at local rollover and after active-level, clock or app changes. A separate daily worker respects the chosen local reminder time and Android notification permissions. Notifications start off with an editable 8:00 AM default.
+
+**Files touched** — `ui/widget/`, `data/reminders/`, `domain/DailySurfaceSchedule.kt`, the Home controls and ViewModel, the activity and screen host, manifest and widget resources, JVM and connected tests, and the iteration docs.
+
+**Verification** — `assembleDebug`, `test`, `lintDebug` and `connectedDebugAndroidTest` passed with JDK 25. All 18 JVM tests and 10 connected tests passed on a Motorola Edge 50 Pro running Android 16. Lint reported zero errors and 19 existing warnings. Android registered all three widget providers on the phone.
+
+**Known gaps** — Motorola lock-screen picker availability remains unverified. Real launcher placement, TalkBack, overnight refresh, reboot, upgrade and notification delivery still need the phone smoke tests. Android can defer WorkManager execution. The applied wallpaper follows its existing manual and daily update triggers.
+
+**Next** — Run the [phone smoke tests](TESTING.md#iteration-4-checks), then implement spaced repetition, quizzes and progress in Iteration 5.
+
 ## 2026-12-02 · Iteration 3
 
 **Goal** — Generate and apply an offline wallpaper from Home’s daily kanji and provide opt-in daily lock-screen refresh.

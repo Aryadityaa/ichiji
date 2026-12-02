@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02 · Iteration 4
+
+- Add Small, Medium and Wide Ichiji widgets to the home screen or a compatible lock-screen host. Each shows today’s kanji, meaning and JLPT level in a translucent light or dark card and opens its detail screen when tapped.
+- Home explains how to find the widget picker and reports when Android identifies an Ichiji widget on the lock screen.
+- Turn on a daily kanji notification from Home and choose a local reminder time. The notification shows the kanji and meaning and opens its details.
+
 ## 2026-12-02 · Iteration 3
 
 - Apply today’s kanji and its cleaned meanings to the lock screen from Home, even when offline.

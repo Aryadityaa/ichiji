@@ -31,8 +31,11 @@
 
 ## Iteration 4 · Widgets and notification fallback
 
-- [ ] Add small, medium and wide Glance widgets with translucent gradient styling. Support home-screen placement and detect compatible lock-screen hosts.
-- [ ] Add an optional daily notification fallback.
+- [x] Add small, medium and wide Glance widgets with translucent gradient styling, shared kanji selection and detail navigation.
+- [x] Support eligible lock-screen hosts and guide users based on the device's reported host category and Android version.
+- [x] Add an opt-in daily notification with a time picker, permission handling and shared detail navigation.
+- [x] Cover rollover and reminder scheduling with JVM tests and verify the widget content with connected tests.
+- [ ] Manually verify launcher and lock-screen placement, live refresh, and reminder delivery on representative devices.
 
 ## Iteration 5 · Review, quizzes and progress
 
@@ -47,7 +50,7 @@
 
 ## Iteration 7 · Settings, backup and polish
 
-- [ ] Expose active levels, daily change time, wallpaper style and toggle, notification toggle and light/dark/system theme.
+- [ ] Consolidate the existing active-level, wallpaper and notification controls into Settings. Add daily change time, wallpaper style and light/dark/system theme controls.
 - [ ] Add JSON progress export and import.
 - [ ] Review accessibility, including TalkBack, contrast, font scaling and 48 dp targets.
 

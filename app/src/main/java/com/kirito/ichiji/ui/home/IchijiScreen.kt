@@ -23,6 +23,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,12 +44,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kirito.ichiji.R
 import com.kirito.ichiji.ui.components.GlassCard
 import com.kirito.ichiji.ui.components.KanjiContent
+import kotlinx.coroutines.flow.Flow
 
 @Composable
-internal fun IchijiScreen(daily: DailyKanjiViewModel, catalog: CatalogViewModel) {
+internal fun IchijiScreen(daily: DailyKanjiViewModel, catalog: CatalogViewModel, detailRequests: Flow<String>) {
     var browse by rememberSaveable { mutableStateOf(false) }
     var about by rememberSaveable { mutableStateOf(false) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(detailRequests) {
+        detailRequests.collect { literal ->
+            browse = false
+            about = false
+            detail = literal
+        }
+    }
     val screenState = rememberSaveableStateHolder()
     val canGoBack = browse || about || detail != null
     val goBack: () -> Unit = {

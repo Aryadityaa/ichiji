@@ -1,5 +1,12 @@
 # Engineering decisions
 
+## 2026-12-02 · Iteration 4
+
+- Keep a shared daily selection across Home, wallpaper, widgets and notifications. Leave wallpaper application on its existing manual and scheduled triggers. Detail intents include the displayed literal so a tapped widget or notification opens the entry the learner saw.
+- Register three resizable Glance providers for the launcher picker and opt into the home and keyguard categories. Confirm lock-screen placement with the bound widget host category. Before placement, show conditional guidance on Android 15 and later because OEM availability and entry points vary. [Android lock-screen widget FAQ](https://android-developers.googleblog.com/2025/03/widgets-on-lock-screen-faq.html) · [AppWidgetManager host category](https://developer.android.com/reference/android/appwidget/AppWidgetManager#OPTION_APPWIDGET_HOST_CATEGORY)
+- Use separate persisted WorkManager requests for local widget rollover and opt-in reminders. Use local calendar boundaries to handle daylight-saving shifts. Queue targeted widget refreshes after level changes and clock or app updates. Notification delivery checks permission at execution and records the delivered local date to avoid repeat alerts. Android can defer both types of work. [WorkManager periodic scheduling](https://developer.android.com/reference/androidx/work/PeriodicWorkRequest.Builder)
+- Keep notification opt-in off by default and initialize its editable local time to 8:00 AM. A denied permission leaves the preference editable and blocks delivery until permission is granted. Use the existing Glance, WorkManager, DataStore and AndroidX dependencies.
+
 ## 2026-12-02 · Iteration 3
 
 - Store wallpaper opt-in as a unique periodic WorkManager request. Use a next-run override for each local rollover to avoid 24-hour drift through daylight-saving changes and delayed runs. Let WorkManager use 15-minute linear backoff for up to two retries after a transient failure. The worker then schedules the next rollover. [WorkManager periodic scheduling](https://developer.android.com/reference/androidx/work/PeriodicWorkRequest.Builder)
