@@ -44,26 +44,43 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kirito.ichiji.R
 import com.kirito.ichiji.ui.components.GlassCard
 import com.kirito.ichiji.ui.components.KanjiContent
+import com.kirito.ichiji.ui.learning.KnownKanjiControl
+import com.kirito.ichiji.ui.learning.ProgressScreen
+import com.kirito.ichiji.ui.learning.QuizScreen
+import com.kirito.ichiji.ui.learning.ReviewScreen
+import com.kirito.ichiji.ui.learning.StudyViewModel
 import kotlinx.coroutines.flow.Flow
 
+private enum class StudyRoute(val title: Int) {
+    REVIEW(R.string.review_title), QUIZZES(R.string.quiz_title), PROGRESS(R.string.progress_title)
+}
+
 @Composable
-internal fun IchijiScreen(daily: DailyKanjiViewModel, catalog: CatalogViewModel, detailRequests: Flow<String>) {
+internal fun IchijiScreen(
+    daily: DailyKanjiViewModel,
+    catalog: CatalogViewModel,
+    study: StudyViewModel,
+    detailRequests: Flow<String>
+) {
     var browse by rememberSaveable { mutableStateOf(false) }
     var about by rememberSaveable { mutableStateOf(false) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
+    var studyRoute by rememberSaveable { mutableStateOf<StudyRoute?>(null) }
     LaunchedEffect(detailRequests) {
         detailRequests.collect { literal ->
             browse = false
             about = false
+            studyRoute = null
             detail = literal
         }
     }
     val screenState = rememberSaveableStateHolder()
-    val canGoBack = browse || about || detail != null
+    val canGoBack = browse || about || detail != null || studyRoute != null
     val goBack: () -> Unit = {
         when {
             detail != null -> detail = null
             about -> about = false
+            studyRoute != null -> studyRoute = null
             else -> browse = false
         }
     }
@@ -73,7 +90,7 @@ internal fun IchijiScreen(daily: DailyKanjiViewModel, catalog: CatalogViewModel,
         detail != null -> R.string.kanji_detail_title
         about -> R.string.about_title
         browse -> R.string.catalog_title
-        else -> R.string.app_name
+        else -> studyRoute?.title ?: R.string.app_name
     }
     Scaffold(
         containerColor = Color.Transparent,
@@ -92,7 +109,7 @@ internal fun IchijiScreen(daily: DailyKanjiViewModel, catalog: CatalogViewModel,
                     Modifier.weight(1f).padding(horizontal = 12.dp).semantics { heading() },
                     style = MaterialTheme.typography.titleLarge
                 )
-                if (!about && detail == null) {
+                if (!about && detail == null && studyRoute == null) {
                     ScreenAction(R.string.about_title) { about = true }
                 }
             }
@@ -104,13 +121,25 @@ internal fun IchijiScreen(daily: DailyKanjiViewModel, catalog: CatalogViewModel,
         ) {
             val literal = detail
             when {
-                literal != null -> DetailScreen(catalog, literal)
+                literal != null -> DetailScreen(catalog, study, literal)
                 about -> AboutCredits()
+                studyRoute == StudyRoute.REVIEW -> ReviewScreen(study)
+                studyRoute == StudyRoute.QUIZZES -> QuizScreen(study)
+                studyRoute == StudyRoute.PROGRESS -> ProgressScreen(study)
                 browse -> screenState.SaveableStateProvider("browse") {
                     CatalogScreen(catalog) { detail = it }
                 }
                 else -> screenState.SaveableStateProvider("home") {
-                    HomeScreen(daily, openBrowse = { browse = true }, openDetail = { detail = it })
+                    val load by study.load.collectAsStateWithLifecycle()
+                    HomeScreen(
+                        daily,
+                        dueToday = load.overview?.dueToday,
+                        openBrowse = { browse = true },
+                        openDetail = { detail = it },
+                        openReview = { studyRoute = StudyRoute.REVIEW },
+                        openQuiz = { studyRoute = StudyRoute.QUIZZES },
+                        openProgress = { studyRoute = StudyRoute.PROGRESS }
+                    )
                 }
             }
         }
@@ -125,13 +154,14 @@ private fun ScreenAction(label: Int, action: () -> Unit) {
 }
 
 @Composable
-private fun DetailScreen(viewModel: CatalogViewModel, literal: String) {
+private fun DetailScreen(viewModel: CatalogViewModel, study: StudyViewModel, literal: String) {
     val entry = remember(viewModel, literal) { viewModel.detail(literal) }
     val state by entry.collectAsStateWithLifecycle(initialValue = DetailState())
     Column(
         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         GlassCard(Modifier.fillMaxWidth()) {
             val kanji = state.kanji
@@ -142,6 +172,7 @@ private fun DetailScreen(viewModel: CatalogViewModel, literal: String) {
                 Text(stringResource(status), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
         }
+        if (state.kanji != null) KnownKanjiControl(study, literal)
     }
 }
 

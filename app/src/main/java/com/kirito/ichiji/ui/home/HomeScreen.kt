@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -30,12 +31,17 @@ import com.kirito.ichiji.R
 import com.kirito.ichiji.ui.components.GlassCard
 import com.kirito.ichiji.ui.components.KanjiContent
 import com.kirito.ichiji.ui.components.LevelChips
+import com.kirito.ichiji.ui.learning.StudyButton
 
 @Composable
 internal fun HomeScreen(
     viewModel: DailyKanjiViewModel,
+    dueToday: Int?,
     openBrowse: () -> Unit,
-    openDetail: (String) -> Unit
+    openDetail: (String) -> Unit,
+    openReview: () -> Unit,
+    openQuiz: () -> Unit,
+    openProgress: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
@@ -66,6 +72,20 @@ internal fun HomeScreen(
                     else -> R.string.daily_empty
                 }
                 Text(stringResource(status), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
+        }
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (dueToday != null) {
+                    Text(
+                        pluralStringResource(R.plurals.reviews_due_today, dueToday, dueToday),
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+                StudyButton(stringResource(R.string.review_title), onClick = openReview)
+                StudyButton(stringResource(R.string.quiz_title), onClick = openQuiz)
+                StudyButton(stringResource(R.string.progress_title), onClick = openProgress)
             }
         }
         if (selection != null) {

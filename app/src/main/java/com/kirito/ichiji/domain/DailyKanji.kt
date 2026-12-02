@@ -30,7 +30,7 @@ class DailyKanji(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observe(dates: Flow<LocalDate>): Flow<DailyKanjiSelection> =
         settings.activeLevels.distinctUntilChanged().flatMapLatest { levels ->
-            combine(repository.observeLevels(levels), dates) { entries, date ->
+            combine(repository.observeDailyPool(levels), dates) { entries, date ->
                 DailyKanjiSelection(levels, selectDailyKanji(entries, levels, date))
             }
         }

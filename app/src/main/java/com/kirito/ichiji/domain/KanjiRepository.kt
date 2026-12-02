@@ -18,5 +18,6 @@ data class Kanji(
 interface KanjiRepository {
     fun observeLevel(level: JlptLevel): Flow<List<Kanji>>
     fun observeLevels(levels: Set<JlptLevel>): Flow<List<Kanji>>
+    fun observeDailyPool(levels: Set<JlptLevel>): Flow<List<Kanji>>
     fun observeKanji(literal: String): Flow<Kanji?>
 }

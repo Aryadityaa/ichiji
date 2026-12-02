@@ -46,18 +46,30 @@ internal interface KanjiDao {
     @Query("SELECT * FROM kanji WHERE level IN (:levels)")
     fun observeLevels(levels: List<Int>): Flow<List<KanjiEntity>>
 
+    @Query("""
+        SELECT * FROM kanji WHERE level IN (:levels) AND NOT EXISTS (
+            SELECT 1 FROM kanji_learning WHERE kanji_learning.literal = kanji.literal AND status = 'MASTERED'
+        )
+    """)
+    fun observeDailyPool(levels: List<Int>): Flow<List<KanjiEntity>>
+
     @Query("SELECT * FROM kanji WHERE literal = :literal")
     fun observeKanji(literal: String): Flow<KanjiEntity?>
 }
 
-@Database(entities = [KanjiEntity::class, KanjiStrokeEntity::class], version = 1)
+@Database(
+    entities = [KanjiEntity::class, KanjiStrokeEntity::class, LearningEntity::class, StudyDayEntity::class],
+    version = 2
+)
 internal abstract class KanjiDatabase : RoomDatabase() {
     abstract fun kanjiDao(): KanjiDao
+    abstract fun learningDao(): LearningDao
 
     companion object {
         fun open(context: Context, name: String = "ichiji.db"): KanjiDatabase =
             Room.databaseBuilder(context, KanjiDatabase::class.java, name)
                 .addCallback(CatalogSeed(context.applicationContext))
+                .addMigrations(Migration1To2)
                 .build()
     }
 }

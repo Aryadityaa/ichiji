@@ -60,3 +60,23 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app,
 3. On the Motorola Edge 50 Pro, look under **Settings → Home & lock screen → Lock screen → Customize lock screen** for a widget picker. If it offers Ichiji, add one and test tapping it after locking the phone. Availability depends on the installed Motorola build. Use the home screen or notification if the picker is absent.
 4. On a fresh install, scroll to **Daily kanji notification** on Home and check that the toggle starts off. Set the reminder a few minutes ahead, then opt in. On Android 13+, first deny permission and check that Home reports the block and the app and widgets still work. Use **Open notification settings** to grant access, set another future time if needed, then background the app. Check that one notification shows the current kanji and meaning and opens that kanji when tapped. Turn the toggle off and verify there is no next reminder.
 5. Leave the widgets installed across local midnight. Reopen after the background refresh and compare the glyphs. Repeat across a reboot and an APK update with notifications enabled. WorkManager can defer updates while Android restricts background work, so allow time for execution.
+
+## Iteration 5 checks
+
+- JVM tests cover all four ratings, interval growth, mastery, lapses, local date rollover, queue limits, per-level counts and same-level quiz distractors.
+- Connected tests create a database from the checked-in v1 Room schema, open it with the production v2 database builder and check the catalog, stroke path and learning state. They also cover repeated or concurrent grading, the new-card cap, the next day’s review usage, persisted progress, mastery filtering and navigation to the study screens.
+
+### Phone smoke test
+
+1. Install the update over Iteration 4 if available and open Ichiji in airplane mode. Verify Browse and the daily card still load. Open **Progress** and check the counts and completion for N5 through N1.
+2. Open **Review → Start review**. Check that the kanji appears first. Reveal the answer, check meanings and both reading labels, rate a card, then tap **Finish session** and check the rating counts.
+3. Open **Quizzes** and try one answer in each mode, using **Finish session** to save room for the other modes within the shared daily cap. Check the feedback and result summary. After 10 new cards have been graded across review and quizzes, no more new cards should enter a session that day.
+4. Note Home’s daily kanji, open its details and choose **I already know this**. Check that Home picks another kanji if one is available, and the original is still visible in Browse. Confirm that the widget catches up and that **Apply today’s wallpaper** uses the replacement. Reopen Ichiji and check that Progress still includes the mastery.
+5. On an emulator, rate a new card **Again**, advance to the following local day, and verify that the Home due count increases and the card appears ahead of new material. Try the study screens in system light and dark modes with TalkBack and a larger font size.
+
+### Quiz availability
+
+- The JVM regression tests cover all five levels and three quiz types with no history, a valid question skipped by the old pre-filter cap, separate review and new-card limits, next-day usage, practice ratings, and a fully retired level.
+- With only N5 active on Home, open Quizzes and select N4 through N1. Start each quiz type and check that it shows a question. Force-stop and reopen the app between starts if you want to check all combinations without grading any cards.
+- On a fresh profile, complete 10 new cards across Review and Quizzes on the same local day. Start another quiz in a level with new cards and no reviews due. Verify that the screen shows the local midnight reset and **Practice anyway**. Answer in practice, then check that the due count and Progress totals stay the same. Use an emulator to cross midnight and check that a graded quiz can start again.
+- On a test profile with a level fully marked as known, select it in Quizzes. Verify the no-eligible-kanji message appears, including when the daily quota is also exhausted.

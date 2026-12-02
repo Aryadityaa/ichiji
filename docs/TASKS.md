@@ -39,9 +39,12 @@
 
 ## Iteration 5 · Review, quizzes and progress
 
-- [ ] Implement and test SM-2-style review scheduling.
-- [ ] Add meaning, reading and recognition quizzes and track mastery and per-level progress.
-- [ ] Use recorded mastery to exclude mastered kanji from daily picks.
+- [x] Add and verify a Room migration for learning state and daily study limits.
+- [x] Implement and test SM-2-style review scheduling, reveal and rating controls, and a session summary.
+- [x] Add meaning, reading and recognition quizzes and track mastery and per-level progress.
+- [x] Use recorded mastery to exclude mastered kanji from daily picks and new-card queues.
+- [x] Let quizzes use every level and distinguish a reached quota from an empty pool. Offer practice without scheduling or quota writes.
+- [ ] Run the Iteration 5 phone smoke test, including a live widget refresh and reapplying the wallpaper after mastery.
 
 ## Iteration 6 · Stroke order and study tools
 
@@ -50,7 +53,7 @@
 
 ## Iteration 7 · Settings, backup and polish
 
-- [ ] Consolidate the existing active-level, wallpaper and notification controls into Settings. Add daily change time, wallpaper style and light/dark/system theme controls.
+- [ ] Consolidate the existing active-level, wallpaper and notification controls into Settings. Add daily change time, wallpaper style, light/dark/system theme and daily study limit controls.
 - [ ] Add JSON progress export and import.
 - [ ] Review accessibility, including TalkBack, contrast, font scaling and 48 dp targets.
 

@@ -69,6 +69,7 @@ class DailyKanjiTest {
         val repository = object : KanjiRepository {
             override fun observeLevel(level: JlptLevel) = observeLevels(setOf(level))
             override fun observeLevels(levels: Set<JlptLevel>) = flowOf(entries.filter { it.level in levels })
+            override fun observeDailyPool(levels: Set<JlptLevel>) = observeLevels(levels)
             override fun observeKanji(literal: String) = flowOf(entries.find { it.literal == literal })
         }
         val settings = object : ActiveLevelSettings {

@@ -11,6 +11,7 @@ import androidx.activity.viewModels
 import com.kirito.ichiji.ui.home.CatalogViewModel
 import com.kirito.ichiji.ui.home.DailyKanjiViewModel
 import com.kirito.ichiji.ui.home.IchijiScreen
+import com.kirito.ichiji.ui.learning.StudyViewModel
 import com.kirito.ichiji.ui.theme.IchijiTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.Channel
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 class MainActivity : ComponentActivity() {
     private val catalogViewModel: CatalogViewModel by viewModels()
     private val dailyViewModel: DailyKanjiViewModel by viewModels()
+    private val studyViewModel: StudyViewModel by viewModels()
     private val detailRequests = Channel<String>(Channel.CONFLATED)
     private val requestedDetails = detailRequests.receiveAsFlow()
 
@@ -29,7 +31,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) openRequestedDetail(intent)
         setContent {
             IchijiTheme {
-                IchijiScreen(dailyViewModel, catalogViewModel, requestedDetails)
+                IchijiScreen(dailyViewModel, catalogViewModel, studyViewModel, requestedDetails)
             }
         }
     }

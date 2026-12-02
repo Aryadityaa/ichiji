@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02 · Iteration 5 quiz fix
+
+- Select any JLPT level in Quizzes. Quiz setup skips cards that cannot form a question before applying the daily limits.
+- When a study limit is reached, see when it resets and choose **Practice anyway** to quiz yourself without changing your review schedule or daily counts. Quizzes explain when a level has no eligible kanji or nothing due.
+
+## 2026-12-02 · Iteration 5
+
+- Review kanji offline by revealing the meanings and readings, then rating recall with Again, Hard, Good or Easy. Home shows how many reviews are due today.
+- Take kanji-to-meaning, kanji-to-reading and meaning-to-kanji quizzes with four choices from the same JLPT level. Answers contribute to spaced repetition.
+- See new, learning and mastered counts and completion for every JLPT level. Choose **I already know this** on a kanji’s detail screen to master it and skip it in future daily picks and study queues.
+
 ## 2026-12-02 · Iteration 4
 
 - Add Small, Medium and Wide Ichiji widgets to the home screen or a compatible lock-screen host. Each shows today’s kanji, meaning and JLPT level in a translucent light or dark card and opens its detail screen when tapped.

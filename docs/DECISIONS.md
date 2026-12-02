@@ -1,5 +1,18 @@
 # Engineering decisions
 
+## 2026-12-02 · Iteration 5 quiz fix
+
+- Let a quiz target any one JLPT level and share the existing study quotas across levels. Apply each quota to buildable questions so an unusable card does not take a slot.
+- If no graded quiz can start and a shared quota is exhausted, offer practice on non-retired kanji from that level, including cards scheduled for a future day. Keep practice scoring in the session and leave both the schedule and quota counters untouched. Manually retired kanji can still supply same-level distractors.
+
+## 2026-12-02 · Iteration 5
+
+- Store per-kanji status, ease, interval, next review date and total review count in a separate Room table. Treat a missing row as new. Store local-date usage in a second table and update it atomically with the card so retries, concurrent submissions and app restarts respect both limits.
+- Start with 10 new cards and 50 due reviews per local day across the active levels. Review and quiz answers draw from the same limits. The Home due count includes overdue cards in active levels before applying the review limit. Preferences DataStore holds the limit keys for the future Settings UI.
+- Schedule Again for the next local day and reduce ease. Increase intervals for Hard, Good and Easy, with faster growth for Easy. A successful interval of 21 days or more qualifies as mastered and may still come due for maintenance. The manual mastery action clears the due date and uses no study quota.
+- Offer up to 10 questions per quiz. A correct answer applies Good and an incorrect answer applies Again. Questions use distinct choices from the same level and avoid distractors with matching meanings or readings. Review and quiz sessions live in the activity ViewModel. Each answer is persisted separately so it survives process death.
+- Source the daily pick from a mastery-filtered catalog query used by every daily surface. Queue a widget refresh when membership changes. An already-applied wallpaper updates at its next manual or scheduled application. Use the existing Room, Compose, DataStore and WorkManager dependencies. The migration test packages Room’s exported schema as instrumentation assets.
+
 ## 2026-12-02 · Iteration 4
 
 - Keep a shared daily selection across Home, wallpaper, widgets and notifications. Leave wallpaper application on its existing manual and scheduled triggers. Detail intents include the displayed literal so a tapped widget or notification opens the entry the learner saw.

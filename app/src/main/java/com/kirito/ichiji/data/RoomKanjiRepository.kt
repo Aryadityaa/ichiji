@@ -11,6 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
@@ -22,6 +23,9 @@ internal class RoomKanjiRepository(private val dao: KanjiDao) : KanjiRepository 
 
     override fun observeLevels(levels: Set<JlptLevel>) =
         dao.observeLevels(levels.map(JlptLevel::number)).toDomain()
+
+    override fun observeDailyPool(levels: Set<JlptLevel>) =
+        dao.observeDailyPool(levels.map(JlptLevel::number)).distinctUntilChanged().toDomain()
 
     override fun observeKanji(literal: String) = dao.observeKanji(literal)
         .map { it?.toKanji() }

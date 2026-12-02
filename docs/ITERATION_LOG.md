@@ -1,5 +1,33 @@
 # Iteration log
 
+## 2026-12-02 · Iteration 5 quiz fix
+
+**Goal** — Make quizzes available across all levels and explain why a graded quiz cannot start.
+
+**Completed** — Reproduced two quiz filtering failures in JVM tests. The quiz inherited Review’s active-level filter and applied the daily quota before filtering out cards without usable questions. The previous empty screen also covered exhausted quotas. All five levels are selectable now. When the quota is exhausted, the quiz explains the local midnight reset and offers practice that writes no ratings or daily usage. Empty levels and levels waiting for their next review have separate messages.
+
+**Files touched** — Quiz preparation and shared card selection in the domain, study ViewModel and quiz screen, string resources, quiz regression tests, and iteration docs.
+
+**Verification** — `assembleDebug`, `test` and `lintDebug` passed. All 29 JVM tests passed. Lint reported zero errors and 19 existing warnings.
+
+**Known gaps** — The new quiz messages and practice flow still need the manual phone check.
+
+**Next** — Run the [quiz availability smoke test](TESTING.md#quiz-availability).
+
+## 2026-12-02 · Iteration 5
+
+**Goal** — Let learners review kanji with spaced repetition, take quizzes and track mastery across all JLPT levels.
+
+**Completed** — Added Room learning and daily usage tables, a v1 to v2 migration and the exported v2 schema. Review shows the glyph before revealing meanings and readings, then records one of four ratings. Three same-level multiple-choice quiz modes use the same scheduler. Home shows reviews due and Progress shows new, learning and mastered counts for N5 through N1. Manual mastery removes the kanji from the shared daily pool and schedules a widget refresh.
+
+**Files touched** — Room database, schema and repository, the study store and domain scheduler, quiz generation, Home and detail routing, study screens and string resources, JVM and connected tests, and the iteration docs.
+
+**Verification** — `assembleDebug`, `test`, `lintDebug` and `connectedDebugAndroidTest` passed. All 24 JVM tests and 12 connected tests passed on a Motorola Edge 50 Pro running Android 16, including an upgrade built from the exported v1 schema. The v2 schema preserves both original catalog table definitions. Lint reported zero errors and 19 existing warnings.
+
+**Known gaps** — Review and quizzes share defaults of 10 new cards and 50 reviews per local day. Editing the limits in Settings is planned for Iteration 7. An in-progress session resets if Android kills the app process. Saved ratings persist. A lock-screen image already applied changes on the next scheduled or manual application. Live widget placement and refresh, manual wallpaper application, TalkBack and large-text checks remain part of the phone smoke test.
+
+**Next** — Run the [phone smoke test](TESTING.md#iteration-5-checks), then implement stroke-order animation, bookmarks, search and streaks in Iteration 6.
+
 ## 2026-12-02 · Iteration 4
 
 **Goal** — Show the shared daily kanji in three widget sizes and an opt-in notification.

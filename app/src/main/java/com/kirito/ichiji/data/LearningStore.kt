@@ -1,0 +1,171 @@
+package com.kirito.ichiji.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.room.Dao
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.kirito.ichiji.domain.ActiveLevelSettings
+import com.kirito.ichiji.domain.JlptLevel
+import com.kirito.ichiji.domain.KanjiRepository
+import com.kirito.ichiji.domain.LearningState
+import com.kirito.ichiji.domain.LearningStatus
+import com.kirito.ichiji.domain.ReviewRating
+import com.kirito.ichiji.domain.SrsScheduler
+import com.kirito.ichiji.domain.StudyLimits
+import com.kirito.ichiji.domain.StudyOverview
+import com.kirito.ichiji.domain.StudyUsage
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Clock
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+
+@Entity(
+    tableName = "kanji_learning",
+    foreignKeys = [ForeignKey(
+        entity = KanjiEntity::class,
+        parentColumns = ["literal"],
+        childColumns = ["literal"],
+        onDelete = ForeignKey.CASCADE
+    )]
+)
+internal data class LearningEntity(
+    @PrimaryKey val literal: String,
+    val status: String,
+    val ease: Double,
+    val interval: Int,
+    val nextReviewDay: Long?,
+    val reviewCount: Int
+) {
+    fun toDomain() = LearningState(
+        LearningStatus.valueOf(status), ease, interval, nextReviewDay?.let(LocalDate::ofEpochDay), reviewCount
+    )
+}
+
+private fun LearningState.toEntity(literal: String) =
+    LearningEntity(literal, status.name, ease, interval, nextReview?.toEpochDay(), reviewCount)
+
+@Entity(tableName = "study_day")
+internal data class StudyDayEntity(@PrimaryKey val day: Long, val newCards: Int, val reviews: Int) {
+    fun toDomain() = StudyUsage(newCards, reviews)
+}
+
+internal enum class StudyWrite { SAVED, MASTERY_CHANGED, SKIPPED }
+
+@Dao
+internal abstract class LearningDao {
+    @Query("SELECT * FROM kanji_learning")
+    abstract fun observeStates(): Flow<List<LearningEntity>>
+
+    @Query("SELECT * FROM kanji_learning WHERE literal = :literal")
+    abstract suspend fun state(literal: String): LearningEntity?
+
+    @Query("SELECT * FROM study_day WHERE day = :day")
+    abstract fun observeUsage(day: Long): Flow<StudyDayEntity?>
+
+    @Query("SELECT * FROM study_day WHERE day = :day")
+    abstract suspend fun usage(day: Long): StudyDayEntity?
+
+    @Upsert
+    protected abstract suspend fun saveState(state: LearningEntity)
+
+    @Upsert
+    protected abstract suspend fun saveUsage(usage: StudyDayEntity)
+
+    @Transaction
+    open suspend fun rate(literal: String, rating: ReviewRating, clock: Clock, limits: StudyLimits): StudyWrite {
+        val fixedClock = Clock.fixed(clock.instant(), clock.zone)
+        val today = LocalDate.now(fixedClock)
+        val current = state(literal)?.toDomain() ?: LearningState()
+        val usage = usage(today.toEpochDay())?.toDomain() ?: StudyUsage()
+        if (current.status != LearningStatus.NEW && !current.isDue(today)) return StudyWrite.SKIPPED
+        if (usage.remaining(current.status, limits) == 0) return StudyWrite.SKIPPED
+
+        val next = SrsScheduler.schedule(current, rating, fixedClock)
+        val updatedUsage = usage.after(current.status)
+        saveState(next.toEntity(literal))
+        saveUsage(StudyDayEntity(today.toEpochDay(), updatedUsage.newCards, updatedUsage.reviews))
+        return if ((current.status == LearningStatus.MASTERED) != (next.status == LearningStatus.MASTERED)) {
+            StudyWrite.MASTERY_CHANGED
+        } else {
+            StudyWrite.SAVED
+        }
+    }
+
+    @Transaction
+    open suspend fun markKnown(literal: String): StudyWrite {
+        val current = state(literal)?.toDomain() ?: LearningState()
+        if (current.status == LearningStatus.MASTERED && current.nextReview == null) return StudyWrite.SKIPPED
+        saveState(current.copy(status = LearningStatus.MASTERED, nextReview = null).toEntity(literal))
+        return if (current.status == LearningStatus.MASTERED) StudyWrite.SAVED else StudyWrite.MASTERY_CHANGED
+    }
+}
+
+internal val Migration1To2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS kanji_learning (" +
+                "literal TEXT NOT NULL PRIMARY KEY, status TEXT NOT NULL, ease REAL NOT NULL, " +
+                "interval INTEGER NOT NULL, nextReviewDay INTEGER, reviewCount INTEGER NOT NULL, " +
+                "FOREIGN KEY(literal) REFERENCES kanji(literal) ON UPDATE NO ACTION ON DELETE CASCADE)"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS study_day (" +
+                "day INTEGER NOT NULL PRIMARY KEY, newCards INTEGER NOT NULL, reviews INTEGER NOT NULL)"
+        )
+    }
+}
+
+internal class LearningStore @Inject constructor(
+    database: KanjiDatabase,
+    catalog: KanjiRepository,
+    activeLevels: ActiveLevelSettings,
+    calendar: LocalCalendar,
+    @ApplicationContext context: Context
+) {
+    private val dao = database.learningDao()
+    private val limits = context.ichijiSettings.data.map {
+        val defaults = StudyLimits()
+        StudyLimits(
+            it[NewCardLimit]?.coerceAtLeast(0) ?: defaults.newCards,
+            it[ReviewLimit]?.coerceAtLeast(0) ?: defaults.reviews
+        )
+    }.distinctUntilChanged()
+    private val states = dao.observeStates().map { rows -> rows.associate { it.literal to it.toDomain() } }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val dayUsage = calendar.dates.flatMapLatest { date ->
+        dao.observeUsage(date.toEpochDay()).map { date to (it?.toDomain() ?: StudyUsage()) }
+    }
+
+    val overview = combine(
+        catalog.observeLevels(JlptLevel.entries.toSet()), states, activeLevels.activeLevels, dayUsage, limits
+    ) { cards, state, levels, (date, usage), caps ->
+        StudyOverview(cards, state, levels, date, usage, caps)
+    }.flowOn(Dispatchers.Default)
+
+    suspend fun rate(literal: String, rating: ReviewRating): StudyWrite =
+        dao.rate(literal, rating, Clock.systemDefaultZone(), limits.first())
+
+    suspend fun markKnown(literal: String): StudyWrite = dao.markKnown(literal)
+
+    private companion object {
+        val NewCardLimit = intPreferencesKey("study_new_card_limit")
+        val ReviewLimit = intPreferencesKey("study_review_limit")
+    }
+}

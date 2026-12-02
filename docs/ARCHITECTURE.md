@@ -36,6 +36,13 @@ Ichiji uses a single Android app module with Kotlin, Compose and Material 3. The
 - Preferences DataStore stores the notification opt-in, local time, earliest eligible delivery and last delivered local date. A separate unique periodic worker resolves the current kanji when it runs and checks runtime, app and channel notification permissions. It realigns to the next local reminder slot after each run. Clock or time-zone changes reset the schedule to the next available local slot.
 - Widget and notification intents carry the displayed kanji literal to the existing detail screen. The activity handles initial delivery and new intents in an existing task.
 
+## Iteration 5
+
+- Room schema v2 adds `kanji_learning`, keyed by catalog literal, and `study_day`, keyed by local epoch day. A missing learning row represents a new kanji. The v1 to v2 migration adds both tables and preserves the seeded catalog and stroke paths. Grading writes the card state and the associated daily limit counter in a single transaction.
+- The domain scheduler derives the next review date from an injected clock. The study queue prioritizes existing reviews that are due, then introduces new cards. Review and quiz answers share daily limits stored in Preferences DataStore and counters stored in Room. Progress combines learning and review states in one count and calculates completion from the mastered share of each level.
+- The study ViewModel holds the current review and quiz sessions. Quiz options come from the target kanji’s level in the bundled catalog. The daily selection shared by Home, widget, wallpaper and notification reads the mastery-filtered Room query. A mastery change queues a widget refresh. Wallpaper resolves the updated pick when its manual or daily update runs.
+- Quiz preparation uses the selected JLPT level independently of the active levels for Home and Review. The domain checks whether a card can form a question before applying the shared daily review and new-card limits. Practice sessions score answers in memory and skip the rating and usage transaction.
+
 ## Planned boundaries
 
 - `ui` uses Compose and MVVM. ViewModels call domain use cases and expose observable screen state with Kotlin Flow.

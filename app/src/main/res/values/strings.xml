@@ -80,4 +80,47 @@
     <string name="about_font_credit">Ichiji displays kanji in Noto Sans JP under the SIL Open Font License 1.1.</string>
     <string name="about_font_license">Noto Sans JP license</string>
     <string name="about_font_license_url" translatable="false">https://github.com/notofonts/noto-cjk/blob/523d033d6cb47f4a80c58a35753646f5c3608a78/LICENSE</string>
+    <string name="review_title">Review</string>
+    <string name="review_start">Start review</string>
+    <string name="review_reveal">Reveal meaning and readings</string>
+    <string name="review_again">Again</string>
+    <string name="review_hard">Hard</string>
+    <string name="review_good">Good</string>
+    <string name="review_easy">Easy</string>
+    <plurals name="review_summary">
+        <item quantity="one">Review complete · %1$d card rated</item>
+        <item quantity="other">Review complete · %1$d cards rated</item>
+    </plurals>
+    <string name="review_rating_count">%1$s · %2$d</string>
+    <plurals name="reviews_due_today">
+        <item quantity="one">%1$d review due today</item>
+        <item quantity="other">%1$d reviews due today</item>
+    </plurals>
+    <string name="quiz_title">Quizzes</string>
+    <string name="quiz_level">Quiz level</string>
+    <string name="quiz_kanji_meaning">Kanji to meaning</string>
+    <string name="quiz_kanji_reading">Kanji to reading</string>
+    <string name="quiz_meaning_kanji">Meaning to kanji</string>
+    <string name="quiz_limit_reached">You’ve reached a daily limit shared by Review and Quizzes. Daily limits reset at midnight in your local time.</string>
+    <string name="quiz_practice_anyway">Practice anyway</string>
+    <string name="quiz_practice_label">Practice only. Your review schedule and daily limits stay the same.</string>
+    <string name="quiz_no_eligible">This level has no eligible kanji for this quiz type.</string>
+    <string name="quiz_nothing_due">This level has no new or due kanji for this quiz type today.</string>
+    <string name="quiz_queue_changed">The study queue changed. Start another quiz to check what’s available.</string>
+    <string name="quiz_correct">Correct · %1$s</string>
+    <string name="quiz_incorrect">Correct answer · %1$s</string>
+    <string name="quiz_next">Continue</string>
+    <string name="quiz_summary">Quiz complete · Score %1$d/%2$d</string>
+    <string name="progress_title">Progress</string>
+    <string name="progress_percent">%1$d%% complete</string>
+    <string name="progress_new">New · %1$d</string>
+    <string name="progress_learning">Learning · %1$d</string>
+    <string name="progress_mastered">Mastered · %1$d</string>
+    <string name="study_mark_known">I already know this</string>
+    <string name="study_marked_known">Marked as mastered</string>
+    <string name="study_done">Done</string>
+    <string name="study_finish">Finish session</string>
+    <string name="study_empty">No cards left in today’s study queue.</string>
+    <string name="study_load_failed">Couldn’t load your study progress.</string>
+    <string name="study_save_failed">Couldn’t save your study progress. Try again.</string>
 </resources>

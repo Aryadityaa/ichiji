@@ -29,11 +29,12 @@ import com.kirito.ichiji.ui.theme.kanjiTypography
 internal fun LevelChips(
     selectedLevels: Set<JlptLevel>,
     onSelect: (JlptLevel) -> Unit,
-    requiredLevel: JlptLevel? = null
+    requiredLevel: JlptLevel? = null,
+    availableLevels: Set<JlptLevel> = JlptLevel.entries.toSet()
 ) {
     val colors = MaterialTheme.colorScheme
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        JlptLevel.entries.forEach { level ->
+        JlptLevel.entries.filter { it in availableLevels }.forEach { level ->
             val description = stringResource(R.string.jlpt_level, level.number)
             FilterChip(
                 selected = level in selectedLevels,
