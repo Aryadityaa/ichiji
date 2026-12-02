@@ -14,9 +14,17 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app,
 
 ## Device smoke test
 
-- Launch Ichiji and check that the tagline and the card containing 一 are visible.
+- Launch Ichiji with the device offline. Verify that N5 opens with 一 and that selecting each level loads its catalog.
 - Switch system light and dark mode and verify that the palette changes.
-- Check that the card text stays sharp with Android 12+ blur and that the gradient renders on API 26–30.
-- Check headings with TalkBack and verify that the Home screen can scroll with large text and in landscape.
+- Open About and check the community assignment explanation and data credits.
+- Check headings and selection with TalkBack, and verify that the list and About screen scroll with large text and in landscape.
 
-Add data integrity and offline browsing tests in Iteration 1. Add domain coverage for deterministic daily selection in Iteration 2 and SRS scheduling in Iteration 5.
+## Iteration 1 data checks
+
+| Check | Command |
+| --- | --- |
+| Converter reproducibility and validation tests | `python -B -m unittest -v tools.test_build_kanji_seed` |
+| Checked-in asset verification | `python tools/build_kanji_seed.py --check` |
+| Room seeding, reopening, five-level filtering and launcher UI | `./gradlew connectedDebugAndroidTest` or `.\gradlew.bat connectedDebugAndroidTest` with a connected device or emulator |
+
+Domain coverage for deterministic daily selection is planned in Iteration 2 and SRS scheduling in Iteration 5.

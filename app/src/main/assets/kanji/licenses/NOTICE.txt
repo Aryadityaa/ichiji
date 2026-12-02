@@ -1,0 +1,22 @@
+Ichiji kanji data
+
+Ichiji uses the KANJIDIC2 dictionary file. It is the property of the
+Electronic Dictionary Research and Development Group and is used in
+conformance with the Group's license.
+Documentation: https://www.edrdg.org/wiki/KANJIDIC_Project.html
+Terms: https://www.edrdg.org/edrdg/licence.html
+
+JLPT level assignments come from Jonathan Waller's Tanos JLPT Resources
+(Creative Commons Attribution, version unspecified), preserved by OpenJLPT.
+Source: https://www.tanos.co.uk/jlpt/
+Archive: https://github.com/evanclan/OpenJLPT/tree/0d1d3410bec90bd4098a7c72de820543cb4f707c/sources/waller
+Ichiji's catalog.jsonl combines those assignments with the English meanings,
+Japanese readings and primary stroke counts projected from KANJIDIC2.
+The resulting catalog is distributed under CC BY-SA 4.0.
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
+Ichiji uses KanjiVG in strokes.jsonl (copyright Ulrich Apel and contributors).
+Ichiji extracts the ordered path geometry from the canonical KanjiVG entries
+covered by the catalog and distributes the result under CC BY-SA 3.0.
+Source: https://kanjivg.tagaini.net/
+License: https://creativecommons.org/licenses/by-sa/3.0/

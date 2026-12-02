@@ -1,6 +1,37 @@
 <resources>
     <string name="app_name">Ichiji</string>
-    <string name="home_tagline">一日一字 · One kanji a day</string>
-    <string name="home_sample_label">Sample kanji</string>
-    <string name="home_sample_kanji" translatable="false">一</string>
+    <string name="catalog_title">Browse kanji by level</string>
+    <string name="catalog_level">N%1$d</string>
+    <string name="catalog_loading">Loading kanji…</string>
+    <string name="catalog_empty">This level has no kanji.</string>
+    <string name="catalog_error">The kanji catalog could not be loaded.</string>
+    <string name="catalog_back">Browse</string>
+    <string name="catalog_list_separator">", "</string>
+    <string name="catalog_on">On’yomi · %1$s</string>
+    <string name="catalog_kun">Kun’yomi · %1$s</string>
+    <plurals name="catalog_count">
+        <item quantity="one">%1$d kanji</item>
+        <item quantity="other">%1$d kanji</item>
+    </plurals>
+    <plurals name="catalog_strokes">
+        <item quantity="one">%1$d stroke</item>
+        <item quantity="other">%1$d strokes</item>
+    </plurals>
+    <string name="about_title">About</string>
+    <string name="about_community_levels">Ichiji uses community estimates for JLPT levels N5–N1. The JLPT stopped publishing official kanji lists with the 2010 revision, so use the levels as study guides.</string>
+    <string name="about_dictionary">Ichiji uses the KANJIDIC2 dictionary file. It is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the Group’s license. Ichiji extracts English meanings, Japanese readings, and stroke counts under CC BY-SA 4.0.</string>
+    <string name="about_dictionary_project">KANJIDIC2 documentation</string>
+    <string name="about_dictionary_project_url" translatable="false">https://www.edrdg.org/wiki/KANJIDIC_Project.html</string>
+    <string name="about_dictionary_terms">EDRDG license terms</string>
+    <string name="about_dictionary_terms_url" translatable="false">https://www.edrdg.org/edrdg/licence.html</string>
+    <string name="about_levels_credit">Level assignments are by Jonathan Waller (Tanos JLPT Resources, CC BY, version unspecified), via the OpenJLPT archive. The combined catalog is distributed under CC BY-SA 4.0.</string>
+    <string name="about_levels_source">OpenJLPT attribution and sources</string>
+    <string name="about_levels_source_url" translatable="false">https://github.com/evanclan/OpenJLPT/blob/0d1d3410bec90bd4098a7c72de820543cb4f707c/NOTICE.md</string>
+    <string name="about_license_4">CC BY-SA 4.0 license</string>
+    <string name="about_license_4_url" translatable="false">https://creativecommons.org/licenses/by-sa/4.0/</string>
+    <string name="about_strokes_credit">Ichiji bundles stroke paths extracted from KanjiVG, copyright Ulrich Apel and contributors, under CC BY-SA 3.0.</string>
+    <string name="about_strokes_source">KanjiVG project</string>
+    <string name="about_strokes_source_url" translatable="false">https://kanjivg.tagaini.net/</string>
+    <string name="about_license_3">CC BY-SA 3.0 license</string>
+    <string name="about_license_3_url" translatable="false">https://creativecommons.org/licenses/by-sa/3.0/</string>
 </resources>

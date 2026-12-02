@@ -1,0 +1,3 @@
+data/sources/*.json -text
+data/sources/*.jsonl -text
+app/src/main/assets/kanji/*.jsonl -text

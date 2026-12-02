@@ -10,10 +10,11 @@
 
 ## Iteration 1 · Data pipeline, Room database and level browsing
 
-- [ ] Pin KANJIDIC2, a redistributable community JLPT mapping and KanjiVG inputs. Verify sources and document attribution.
-- [ ] Implement a reproducible Python conversion script and bundle validated assets to seed Room.
-- [ ] Add repository contracts and local implementations. Browse the offline catalog by JLPT N5, N4, N3, N2 and N1.
-- [ ] Add About credits and explain that levels are community approximations.
+- [x] Pin KANJIDIC2, a redistributable community JLPT mapping and KanjiVG inputs. Verify sources and document attribution.
+- [x] Implement a reproducible Python conversion script and bundle validated assets to seed Room.
+- [x] Add repository contracts and local implementations. Browse the offline catalog by JLPT N5, N4, N3, N2 and N1.
+- [x] Add About credits and explain that levels are community approximations.
+- [x] Add tests for conversion, Room seeding and level filtering.
 
 ## Iteration 2 · Daily kanji, detail screen and glass UI
 

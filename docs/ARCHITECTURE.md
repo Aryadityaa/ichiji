@@ -9,6 +9,13 @@ Ichiji uses a single Android app module with Kotlin, Compose and Material 3. The
 - `domain` and `data` declare the package boundaries for the next iteration.
 - Room, WorkManager, Glance, DataStore and Compose lifecycle APIs are available through Gradle. The launcher reads its sample directly from string resources.
 
+## Iteration 1
+
+- `tools/build_kanji_seed.py` verifies pinned inputs and produces the two JSON Lines assets under `assets/kanji`. Android builds package the generated files and require no Python or network access for data conversion.
+- `data.KanjiDatabase` imports both assets in Room’s first-create SQLite transaction. The level index supports browsing in stroke-count and literal order. The catalog and KanjiVG paths occupy separate tables joined by literal. Room schema version 1 is checked in under `app/schemas`.
+- Hilt provides the singleton Room database and Kanji repository. The repository maps DAO flows into domain models, and the catalog ViewModel keeps the selected level in `SavedStateHandle` and exposes loading, error and content state.
+- The launcher opens the level browser. About credits explain the community assignments and link to source documentation and licenses.
+
 ## Planned boundaries
 
 - `ui` uses Compose and MVVM. ViewModels call domain use cases and expose observable screen state with Kotlin Flow.

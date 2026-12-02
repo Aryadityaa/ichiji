@@ -1,0 +1,111 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "13ba2249f7c92e9c7bade49ebc12a84d",
+    "entities": [
+      {
+        "tableName": "kanji",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`literal` TEXT NOT NULL, `level` INTEGER NOT NULL, `strokeCount` INTEGER NOT NULL, `meanings` TEXT NOT NULL, `onReadings` TEXT NOT NULL, `kunReadings` TEXT NOT NULL, PRIMARY KEY(`literal`))",
+        "fields": [
+          {
+            "fieldPath": "literal",
+            "columnName": "literal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "level",
+            "columnName": "level",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "strokeCount",
+            "columnName": "strokeCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "meanings",
+            "columnName": "meanings",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "onReadings",
+            "columnName": "onReadings",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kunReadings",
+            "columnName": "kunReadings",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "literal"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_kanji_level_strokeCount_literal",
+            "unique": false,
+            "columnNames": [
+              "level",
+              "strokeCount",
+              "literal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_kanji_level_strokeCount_literal` ON `${TABLE_NAME}` (`level`, `strokeCount`, `literal`)"
+          }
+        ]
+      },
+      {
+        "tableName": "kanji_strokes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`literal` TEXT NOT NULL, `paths` TEXT NOT NULL, PRIMARY KEY(`literal`), FOREIGN KEY(`literal`) REFERENCES `kanji`(`literal`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "literal",
+            "columnName": "literal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "paths",
+            "columnName": "paths",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "literal"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "kanji",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "literal"
+            ],
+            "referencedColumns": [
+              "literal"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '13ba2249f7c92e9c7bade49ebc12a84d')"
+    ]
+  }
+}

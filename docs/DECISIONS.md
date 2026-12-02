@@ -1,5 +1,11 @@
 # Engineering decisions
 
+## 2026-12-02 · Iteration 1
+
+- Preserve a pinned KANJIDIC2 field projection to keep regeneration possible after EDRDG rotates its download. Source the levels from a pinned OpenJLPT archive of Jonathan Waller’s lists. Keep the KanjiVG paths in a separate asset and table so each dataset carries its applicable terms. [Data sources](DATA_SOURCES.md)
+- Generate auditable JSON Lines using the Python standard library. Seed both tables synchronously in Room’s first-create transaction, then serve Flow queries from SQLite. Export the Room schema for future migrations.
+- Keep the existing Compose and Hilt entry points. Use a Hilt ViewModel for level state and the existing Compose test stack for launcher verification.
+
 ## 2026-12-02 · Iteration 0
 
 - Keep the existing single-module Android project, application ID and SDK configuration. Use the `ui`, `domain` and `data` packages for separation within the module.
