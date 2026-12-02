@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">Ichiji</string>
+    <string name="home_tagline">一日一字 · One kanji a day</string>
+    <string name="home_sample_label">Sample kanji</string>
+    <string name="home_sample_kanji" translatable="false">一</string>
 </resources>
