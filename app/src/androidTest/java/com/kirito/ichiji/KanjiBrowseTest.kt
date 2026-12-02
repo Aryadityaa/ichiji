@@ -67,8 +67,9 @@ class KanjiBrowseTest {
 
     @Test
     fun activeLevelSelectionSurvivesActivityRecreation() {
+        compose.onNodeWithText(label(R.string.settings_title)).performScrollTo().performClick()
         val options = hasContentDescription("JLPT N", substring = true)
-        compose.waitUntil(15_000) { compose.onAllNodes(options).fetchSemanticsNodes().size == 5 }
+        compose.waitUntil(15_000) { compose.onAllNodes(options and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         val available = compose.onAllNodes(options and isEnabled()).fetchSemanticsNodes()
         val option = available.first()
         val name = option.config[SemanticsProperties.ContentDescription].single()

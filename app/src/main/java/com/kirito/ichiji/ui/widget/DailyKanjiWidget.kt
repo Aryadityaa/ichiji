@@ -72,7 +72,7 @@ internal abstract class DailyKanjiWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val entry = context.dailySurfaces()
-        val kanji = entry.dailyKanji().observe(entry.calendar().dates)
+        val kanji = entry.dailyKanji().observe(entry.calendar().dailyKanjiDates)
             .map { it.kanji }
             .catch { failure ->
                 Log.w("DailyKanjiWidget", "Could not load the daily kanji", failure)

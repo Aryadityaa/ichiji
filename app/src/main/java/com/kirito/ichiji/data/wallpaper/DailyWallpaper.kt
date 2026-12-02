@@ -6,6 +6,8 @@ import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.kirito.ichiji.data.AppSettings
+import com.kirito.ichiji.data.WallpaperStyle
 import com.kirito.ichiji.data.ichijiSettings
 import com.kirito.ichiji.domain.DailyKanji
 import com.kirito.ichiji.domain.WallpaperResult
@@ -28,7 +30,8 @@ import kotlinx.coroutines.withContext
 internal class DailyWallpaper @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val dailyKanji: DailyKanji,
-    private val renderer: WallpaperRenderer
+    private val renderer: WallpaperRenderer,
+    private val appSettings: AppSettings
 ) {
     private val manager = WallpaperManager.getInstance(context)
     private val settings = context.ichijiSettings
@@ -76,12 +79,14 @@ internal class DailyWallpaper @Inject constructor(
     private suspend fun applySelected(date: LocalDate, automatic: Boolean): WallpaperResult {
         unavailable()?.let { return it }
         val kanji = dailyKanji.observe(flowOf(date)).first().kanji ?: return WallpaperResult.NO_KANJI
-        val key = wallpaperApplicationKey(date, kanji.literal)
+        val style = appSettings.preferences.first().wallpaperStyle
+        val baseKey = wallpaperApplicationKey(date, kanji.literal)
+        val key = if (style == WallpaperStyle.INDIGO) baseKey else "$baseKey/${style.name}"
         if (automatic && (lastApplication == key || settings.data.first()[LastApplication] == key)) {
             return WallpaperResult.ALREADY_APPLIED
         }
 
-        val bitmap = renderer.render(kanji)
+        val bitmap = renderer.render(kanji, style)
         val wallpaperId = try {
             currentCoroutineContext().ensureActive()
             manager.setBitmap(bitmap, null, false, WallpaperManager.FLAG_LOCK)

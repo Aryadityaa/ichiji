@@ -12,17 +12,20 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.compose
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.WorkManager
+import com.kirito.ichiji.data.AppSettings
 import com.kirito.ichiji.data.reminders.DailyNotificationWork
 import com.kirito.ichiji.data.reminders.dailySurfaces
+import com.kirito.ichiji.domain.dailyKanjiDate
 import com.kirito.ichiji.domain.displayMeanings
 import com.kirito.ichiji.domain.nextNotificationTime
 import com.kirito.ichiji.ui.widget.MediumKanjiWidget
 import com.kirito.ichiji.ui.widget.SmallKanjiWidget
 import com.kirito.ichiji.ui.widget.WideKanjiWidget
-import java.time.Clock
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -37,10 +40,24 @@ class DailySurfacesTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun allWidgetSizesRenderTheSharedDailySelection() {
+    fun allWidgetSizesRenderTheSharedDailySelectionWithCustomRollover() {
+        val context = compose.activity.applicationContext
+        val settings = AppSettings(context)
+        val previous = runBlocking { settings.preferences.first().changeTime }
+        val changeTime = LocalTime.of(21, 37)
+        try {
+            runBlocking { settings.setChangeTime(changeTime) }
+            checkWidgets(changeTime)
+        } finally {
+            runBlocking { settings.setChangeTime(previous) }
+        }
+    }
+
+    private fun checkWidgets(changeTime: LocalTime) {
         val context = compose.activity.applicationContext
         val kanji = runBlocking {
-            checkNotNull(context.dailySurfaces().dailyKanji().observe(Clock.systemDefaultZone()).first().kanji)
+            val date = dailyKanjiDate(ZonedDateTime.now(), changeTime)
+            checkNotNull(context.dailySurfaces().dailyKanji().observe(flowOf(date)).first().kanji)
         }
         val widgets = listOf(
             SmallKanjiWidget() to DpSize(108.dp, 108.dp),

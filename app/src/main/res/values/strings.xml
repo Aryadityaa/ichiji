@@ -9,7 +9,6 @@
     <string name="today_title">Today’s kanji</string>
     <string name="daily_empty">There are no kanji for the active levels.</string>
     <string name="active_levels">Active JLPT levels</string>
-    <string name="active_levels_error">Your active levels could not be saved. Try again.</string>
     <string name="browse_all">Browse all kanji</string>
     <string name="wallpaper_title">Lock screen wallpaper</string>
     <string name="wallpaper_daily_toggle">Update wallpaper daily</string>
@@ -33,7 +32,6 @@
     <string name="widget_lock_confirmed">Android reports an Ichiji widget on your lock screen. To add another, open your lock screen’s widget picker and look for Ichiji.</string>
     <string name="widget_lock_unverified">Lock screen widgets depend on your phone’s software. If your lock screen or its settings offer a widget picker, open it and look for Ichiji. If Ichiji is missing, use a home screen widget or a daily notification.</string>
     <string name="widget_lock_older">This Android version has no standard lock screen widget picker. Use a home screen widget or a daily notification.</string>
-    <string name="widget_refresh_error">Could not queue a widget refresh. Try changing active levels again or wait for the daily refresh.</string>
     <string name="daily_notification_title">Daily kanji notification</string>
     <string name="daily_notification_toggle">Show a daily notification</string>
     <string name="daily_notification_time">Reminder time · %1$s</string>
@@ -147,4 +145,42 @@
         <item quantity="one">Longest streak: %d day</item>
         <item quantity="other">Longest streak: %d days</item>
     </plurals>
+    <string name="settings_title">Settings</string>
+    <string name="settings_keep_level">Keep at least one JLPT level selected.</string>
+    <string name="settings_change_time">Daily kanji changes at %1$s</string>
+    <string name="settings_pick_change_time">Choose the daily kanji change time</string>
+    <string name="settings_wallpaper_style">Lock-screen wallpaper style</string>
+    <string name="wallpaper_style_indigo">Indigo</string>
+    <string name="wallpaper_style_forest">Forest</string>
+    <string name="wallpaper_style_ink">Ink</string>
+    <string name="settings_wallpaper_style_hint">The style appears the next time Ichiji applies the wallpaper. Apply it now from Home.</string>
+    <string name="settings_theme">App theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_study_limits">Daily study limits</string>
+    <string name="settings_study_limits_hint">Graded study limits reset at local midnight. Set a limit to 0 to pause that category.</string>
+    <string name="settings_new_cards_limit">New cards</string>
+    <string name="settings_reviews_limit">Reviews</string>
+    <string name="settings_limit_value">%1$s: %2$d</string>
+    <string name="settings_limit_input">Daily maximum</string>
+    <string name="settings_limit_invalid">Enter a whole number from 0 to 2,147,483,647.</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_load_error">Settings could not be loaded.</string>
+    <string name="settings_save_error">Could not finish updating the setting. Try again.</string>
+    <string name="backup_title">Progress backup</string>
+    <string name="backup_description">Save or restore review progress, mastery and study-day history using a JSON file.</string>
+    <string name="backup_default_filename" translatable="false">ichiji-progress.json</string>
+    <string name="backup_export">Export progress</string>
+    <string name="backup_import">Import progress</string>
+    <string name="backup_replace_title">Replace current progress?</string>
+    <string name="backup_replace_description">Import replaces your current review progress, mastery and study-day history with the contents of the backup.</string>
+    <string name="backup_choose_file">Choose backup file</string>
+    <string name="backup_working">Working with the backup file…</string>
+    <string name="backup_exported">Progress exported.</string>
+    <string name="backup_imported">Progress restored.</string>
+    <string name="backup_imported_widget_error">Progress restored. The widget refresh could not be scheduled.</string>
+    <string name="backup_invalid">This file is not a valid Ichiji progress backup.</string>
+    <string name="backup_unsupported">This backup version is unsupported.</string>
+    <string name="backup_io_error">Could not complete the backup operation. Check the file location and try again.</string>
 </resources>

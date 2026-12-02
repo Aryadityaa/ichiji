@@ -30,7 +30,8 @@ internal fun LevelChips(
     selectedLevels: Set<JlptLevel>,
     onSelect: (JlptLevel) -> Unit,
     requiredLevel: JlptLevel? = null,
-    availableLevels: Set<JlptLevel> = JlptLevel.entries.toSet()
+    availableLevels: Set<JlptLevel> = JlptLevel.entries.toSet(),
+    loading: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -39,7 +40,7 @@ internal fun LevelChips(
             FilterChip(
                 selected = level in selectedLevels,
                 onClick = { onSelect(level) },
-                enabled = level != requiredLevel,
+                enabled = !loading && level != requiredLevel,
                 label = { Text(stringResource(R.string.catalog_level, level.number)) },
                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     .semantics { contentDescription = description },

@@ -1,6 +1,8 @@
 package com.kirito.ichiji
 
+import com.kirito.ichiji.domain.dailyKanjiDate
 import com.kirito.ichiji.domain.isDailyNotificationDue
+import com.kirito.ichiji.domain.nextWallpaperRollover
 import com.kirito.ichiji.domain.nextNotificationTime
 import com.kirito.ichiji.domain.nextWidgetRefresh
 import java.time.Duration
@@ -72,6 +74,34 @@ class DailySurfaceScheduleTest {
         val first = nextNotificationTime(changedAt, reminder)
         assertFalse(isDailyNotificationDue(changedAt.plusMinutes(15), reminder, first, null))
         assertTrue(isDailyNotificationDue(first.atZone(zone), reminder, first, null))
+    }
+
+    @Test
+    fun customRolloverUsesYesterdayUntilTheConfiguredMinute() {
+        val before = dateTime(12, 2, 7).plusMinutes(59)
+        val at = before.plusMinutes(1)
+        assertEquals(before.toLocalDate().minusDays(1), dailyKanjiDate(before, reminder))
+        assertEquals(at.toLocalDate(), dailyKanjiDate(at, reminder))
+        assertEquals(at.toInstant(), nextWidgetRefresh(before, reminder))
+        assertEquals(at, nextWallpaperRollover(before, reminder))
+        assertEquals(at.plusDays(1), nextWallpaperRollover(at, reminder))
+    }
+
+    @Test
+    fun configuredChangeUsesOneConsistentBoundaryThroughDaylightSavingChanges() {
+        val beforeGap = dateTime(3, 8, 1)
+        val gapTime = LocalTime.of(2, 30)
+        val shifted = nextWallpaperRollover(beforeGap, gapTime)
+        assertEquals(LocalTime.of(3, 30), shifted.toLocalTime())
+        assertEquals(shifted.toLocalDate().minusDays(1), dailyKanjiDate(shifted.minusMinutes(1), gapTime))
+        assertEquals(shifted.toLocalDate(), dailyKanjiDate(shifted, gapTime))
+
+        val overlapTime = LocalTime.of(1, 30)
+        val first = nextWallpaperRollover(dateTime(11, 1, 0), overlapTime)
+        val duringOverlap = first.plusMinutes(40)
+        assertEquals(LocalTime.of(1, 10), duringOverlap.toLocalTime())
+        assertEquals(first.toLocalDate(), dailyKanjiDate(duringOverlap, overlapTime))
+        assertEquals(first.plusDays(1).toInstant(), nextWidgetRefresh(duringOverlap, overlapTime))
     }
 
     private fun dateTime(month: Int, day: Int, hour: Int) =

@@ -1,5 +1,11 @@
 # Engineering decisions
 
+## 2026-12-02 · Iteration 7
+
+- Keep user preferences in the existing Preferences DataStore and reuse the study-limit keys. Use separate calendar and daily-kanji dates. All daily surfaces select by the latter, while graded study dates and the notification delivery limit use the local calendar date. A daylight-saving gap shifts the requested change forward by the gap and an overlap uses the first occurrence.
+- Keep the independent notification time. A reminder shows the kanji active when it is delivered, including when the reminder is set before the daily change time. Reschedule wallpaper and widgets when the change time is saved. Include wallpaper style in automatic apply deduplication.
+- Use Android’s Storage Access Framework and platform JSON reader and writer. Export a consistent Room snapshot. Validate version, fields, values, row uniqueness and catalog membership before replacing both learning tables in one Room transaction. Keep the existing Room v2 schema and dependencies.
+
 ## 2026-12-02 · Iteration 6
 
 - Store bookmarked literals as a set in the existing Preferences DataStore. Read ordered stroke paths from the existing Room table and use Compose to reveal each path along its length in the KanjiVG coordinate space. Keep Room schema v2 and the existing dependencies.

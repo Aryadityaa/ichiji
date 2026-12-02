@@ -8,10 +8,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kirito.ichiji.data.ThemeMode
 import com.kirito.ichiji.ui.home.CatalogViewModel
 import com.kirito.ichiji.ui.home.DailyKanjiViewModel
 import com.kirito.ichiji.ui.home.IchijiScreen
 import com.kirito.ichiji.ui.learning.StudyViewModel
+import com.kirito.ichiji.ui.settings.SettingsViewModel
 import com.kirito.ichiji.ui.theme.IchijiTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.Channel
@@ -22,6 +29,7 @@ class MainActivity : ComponentActivity() {
     private val catalogViewModel: CatalogViewModel by viewModels()
     private val dailyViewModel: DailyKanjiViewModel by viewModels()
     private val studyViewModel: StudyViewModel by viewModels()
+    private val settingsViewModel: SettingsViewModel by viewModels()
     private val detailRequests = Channel<String>(Channel.CONFLATED)
     private val requestedDetails = detailRequests.receiveAsFlow()
 
@@ -30,8 +38,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) openRequestedDetail(intent)
         setContent {
-            IchijiTheme {
-                IchijiScreen(dailyViewModel, catalogViewModel, studyViewModel, requestedDetails)
+            val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
+            val dark = when (preferences?.theme) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+                else -> isSystemInDarkTheme()
+            }
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+            IchijiTheme(darkTheme = dark) {
+                IchijiScreen(dailyViewModel, catalogViewModel, studyViewModel, settingsViewModel, requestedDetails)
             }
         }
     }

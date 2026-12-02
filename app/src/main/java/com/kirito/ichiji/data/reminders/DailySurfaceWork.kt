@@ -48,7 +48,10 @@ internal fun Context.dailySurfaces() =
     EntryPointAccessors.fromApplication<DailySurfacesEntryPoint>(this)
 
 @Singleton
-internal class DailyWidgetWork @Inject constructor(@param:ApplicationContext private val context: Context) {
+internal class DailyWidgetWork @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val calendar: LocalCalendar = LocalCalendar(context)
+) {
     private val manager = WorkManager.getInstance(context)
     private val lock = Mutex()
 
@@ -77,7 +80,7 @@ internal class DailyWidgetWork @Inject constructor(@param:ApplicationContext pri
 
     private suspend fun schedule(policy: ExistingPeriodicWorkPolicy) {
         val request = PeriodicWorkRequestBuilder<WidgetRefreshWorker>(1, TimeUnit.DAYS)
-            .setNextScheduleTimeOverride(nextWidgetRefresh(ZonedDateTime.now()).toEpochMilli())
+            .setNextScheduleTimeOverride(nextWidgetRefresh(ZonedDateTime.now(), calendar.changeTime()).toEpochMilli())
             .build()
         manager.enqueueUniquePeriodicWork(WorkName, policy, request).await()
     }

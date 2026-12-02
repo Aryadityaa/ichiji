@@ -11,7 +11,9 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.await
+import com.kirito.ichiji.data.LocalCalendar
 import com.kirito.ichiji.domain.WallpaperResult
+import com.kirito.ichiji.domain.dailyKanjiDate
 import com.kirito.ichiji.domain.nextWallpaperRollover
 import com.kirito.ichiji.domain.runWallpaperUpdate
 import com.kirito.ichiji.domain.shouldRetryWallpaper
@@ -21,7 +23,6 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.io.IOException
-import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -40,7 +41,8 @@ import kotlinx.coroutines.withContext
 @Singleton
 internal class DailyWallpaperWork @Inject constructor(
     @ApplicationContext context: Context,
-    private val wallpaper: DailyWallpaper
+    private val wallpaper: DailyWallpaper,
+    private val calendar: LocalCalendar
 ) {
     private val manager = WorkManager.getInstance(context)
     private val lock = Mutex()
@@ -52,7 +54,7 @@ internal class DailyWallpaperWork @Inject constructor(
         if (enabled) {
             wallpaper.unavailable()?.let { return@withLock it }
             wallpaper.recordAutomaticResult(null)
-            val firstRun = nextWallpaperRollover(ZonedDateTime.now()).toInstant().toEpochMilli()
+            val firstRun = nextWallpaperRollover(ZonedDateTime.now(), calendar.changeTime()).toInstant().toEpochMilli()
             manager.enqueueUniquePeriodicWork(
                 WorkName, ExistingPeriodicWorkPolicy.KEEP, request(firstRun).build()
             ).await()
@@ -63,13 +65,14 @@ internal class DailyWallpaperWork @Inject constructor(
     }
 
     suspend fun applyToday(): WallpaperResult = lock.withLock {
-        wallpaper.apply(LocalDate.now(), automatic = false)
+        wallpaper.apply(dailyKanjiDate(ZonedDateTime.now(), calendar.changeTime()), automatic = false)
     }
 
     suspend fun run(id: UUID, attempt: Int): Boolean = lock.withLock {
         runWallpaperUpdate(
             now = ZonedDateTime.now(),
             runAttemptCount = attempt,
+            changeTime = calendar.changeTime(),
             apply = { date ->
                 val result = wallpaper.apply(date, automatic = true)
                 try {

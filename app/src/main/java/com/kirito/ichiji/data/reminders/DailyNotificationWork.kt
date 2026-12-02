@@ -21,14 +21,15 @@ import androidx.work.WorkManager
 import androidx.work.await
 import com.kirito.ichiji.MainActivity
 import com.kirito.ichiji.R
+import com.kirito.ichiji.data.LocalCalendar
 import com.kirito.ichiji.data.ichijiSettings
 import com.kirito.ichiji.domain.DailyKanji
 import com.kirito.ichiji.domain.Kanji
+import com.kirito.ichiji.domain.dailyKanjiDate
 import com.kirito.ichiji.domain.displayMeanings
 import com.kirito.ichiji.domain.isDailyNotificationDue
 import com.kirito.ichiji.domain.nextNotificationTime
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -37,6 +38,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -49,7 +51,8 @@ internal data class DailyNotificationSettings(
 @Singleton
 internal class DailyNotificationWork @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val dailyKanji: DailyKanji
+    private val dailyKanji: DailyKanji,
+    private val calendar: LocalCalendar
 ) {
     private val store = context.ichijiSettings
     private val work = WorkManager.getInstance(context)
@@ -102,8 +105,12 @@ internal class DailyNotificationWork @Inject constructor(
         val lastDelivered = prefs[LastDelivered]?.let(LocalDate::ofEpochDay)
         if (isDailyNotificationDue(now, settings.time, prefs.firstEligible(), lastDelivered) &&
             notificationsAllowed()) {
-            val kanji = dailyKanji.observe(Clock.fixed(now.toInstant(), now.zone)).first().kanji
-            if (kanji != null && ZonedDateTime.now().toLocalDate() == date && notify(kanji)) {
+            val changeTime = calendar.changeTime()
+            val kanjiDate = dailyKanjiDate(now, changeTime)
+            val kanji = dailyKanji.observe(flowOf(kanjiDate)).first().kanji
+            val current = ZonedDateTime.now()
+            if (kanji != null && current.toLocalDate() == date &&
+                dailyKanjiDate(current, calendar.changeTime()) == kanjiDate && notify(kanji)) {
                 store.edit { it[LastDelivered] = date.toEpochDay() }
             }
         }

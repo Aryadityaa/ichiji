@@ -16,7 +16,7 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app,
 ## Device smoke test
 
 - Launch Ichiji offline. On a fresh install, verify Home selects N5 and shows a kanji with meanings, on’yomi, kun’yomi, level and strokes. Close and reopen it on the same date with the same levels and compare the card.
-- Add N4, then turn off N5. Check that the card shows JLPT N4 and that reopening the app keeps N4 selected. Verify the last selected level stays selected.
+- Open Settings, add N4, then turn off N5. Check that the card shows JLPT N4 and that reopening the app keeps N4 selected. Verify the last selected level stays selected.
 - Tap the daily card, compare the detail fields with Home and go back. Open Browse all kanji, switch levels, open 一 in N5 and verify that the meaning is `one` with the numbered radical note omitted. Check that Back returns to Browse.
 - Open About and check the JLPT explanation, data credits and font credit.
 - Switch system light and dark mode. Verify text readability and scrolling at the largest font size and use TalkBack to check headings, level selection and card actions. Compare the glass treatment on an Android 12+ device and an API 26–30 emulator.
@@ -44,8 +44,8 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app,
 
 1. Start Ichiji in airplane mode. Note Home’s kanji and meanings. Verify **Lock screen wallpaper** is the first section below Today’s Kanji and **Update wallpaper daily** starts off on a fresh install.
 2. Tap **Apply today’s wallpaper**, lock the phone and wake it. Compare the glyph and meanings with Home, check readability around the clock and notifications, and check that the launcher background stayed the same.
-3. Choose different active JLPT levels, wait for Home to update and apply again. Verify the updated wallpaper matches. On a device that restricts wallpaper changes, verify Home shows the device or policy message.
-4. Turn on **Update wallpaper daily** and reopen Ichiji to verify the switch stays on. Leave the app in the background across local midnight and compare the lock screen with the new Home pick after WorkManager runs. Repeat with the phone idle to check that a delayed run uses the current day. On an emulator, change time zones while the feature is enabled and check the wallpaper against Home after the catch-up run.
+3. Choose different active JLPT levels in Settings, wait for Home to update and apply again. Verify the updated wallpaper matches. On a device that restricts wallpaper changes, verify Home shows the device or policy message.
+4. Turn on **Update wallpaper daily** and reopen Ichiji to verify the switch stays on. Leave the app in the background across the configured daily change time and compare the lock screen with the new Home pick after WorkManager runs. Repeat with the phone idle to check that a delayed run uses the current day. On an emulator, change time zones while the feature is enabled and check the wallpaper against Home after the catch-up run.
 5. Turn the switch off, verify it stays off after reopening, and leave the phone across another rollover. The wallpaper should stay as it was and the manual button should still work.
 
 ## Iteration 4 checks
@@ -58,8 +58,8 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app,
 1. Touch and hold a blank area on the home screen and choose **Widgets → Ichiji**. Drag **Small**, **Medium** and **Wide** onto the launcher, one at a time. Their default grid targets are 2×2, 3×2 and 4×2. The launcher may adjust the sizes.
 2. Compare each widget’s glyph, meaning and JLPT level with Home. Tap each and check the detail screen. Change the active levels in Ichiji, then confirm the widgets catch up. Use **Apply today’s wallpaper** to compare the current wallpaper with the refreshed pick. Repeat in light and dark mode and with TalkBack.
 3. On the Motorola Edge 50 Pro, look under **Settings → Home & lock screen → Lock screen → Customize lock screen** for a widget picker. If it offers Ichiji, add one and test tapping it after locking the phone. Availability depends on the installed Motorola build. Use the home screen or notification if the picker is absent.
-4. On a fresh install, scroll to **Daily kanji notification** on Home and check that the toggle starts off. Set the reminder a few minutes ahead, then opt in. On Android 13+, first deny permission and check that Home reports the block and the app and widgets still work. Use **Open notification settings** to grant access, set another future time if needed, then background the app. Check that one notification shows the current kanji and meaning and opens that kanji when tapped. Turn the toggle off and verify there is no next reminder.
-5. Leave the widgets installed across local midnight. Reopen after the background refresh and compare the glyphs. Repeat across a reboot and an APK update with notifications enabled. WorkManager can defer updates while Android restricts background work, so allow time for execution.
+4. On a fresh install, open **Daily kanji notification** in Settings and check that the toggle starts off. Set the reminder a few minutes ahead, then opt in. On Android 13+, first deny permission and check that Settings reports the block and the app and widgets still work. Use **Open notification settings** to grant access, set another future time if needed, then background the app. Check that one notification shows the current kanji and meaning and opens that kanji when tapped. Turn the toggle off and verify there is no next reminder.
+5. Leave the widgets installed across the configured daily change time. Reopen after the background refresh and compare the glyphs. Repeat across a reboot and an APK update with notifications enabled. WorkManager can defer updates while Android restricts background work, so allow time for execution.
 
 ## Iteration 5 checks
 
@@ -77,7 +77,7 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app,
 ### Quiz availability
 
 - The JVM regression tests cover all five levels and three quiz types with no history, a valid question skipped by the old pre-filter cap, separate review and new-card limits, next-day usage, practice ratings, and a fully retired level.
-- With only N5 active on Home, open Quizzes and select N4 through N1. Start each quiz type and check that it shows a question. Force-stop and reopen the app between starts if you want to check all combinations without grading any cards.
+- With only N5 active in Settings, open Quizzes and select N4 through N1. Start each quiz type and check that it shows a question. Force-stop and reopen the app between starts if you want to check all combinations without grading any cards.
 - On a fresh profile, complete 10 new cards across Review and Quizzes on the same local day. Start another quiz in a level with new cards and no reviews due. Verify that the screen shows the local midnight reset and **Practice anyway**. Answer in practice, then check that the due count and Progress totals stay the same. Use an emulator to cross midnight and check that a graded quiz can start again.
 - On a test profile with a level fully marked as known, select it in Quizzes. Verify the no-eligible-kanji message appears, including when the daily quota is also exhausted.
 
@@ -88,8 +88,27 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app,
 
 ### Phone smoke test
 
-1. Install over Iteration 5 and open Ichiji in airplane mode. Use **Search kanji** to find 丁 by glyph, by `4th calendar sign`, and by `ひのと`. Open the N1 result and go Back to confirm the query is still there. With only N5 active on Home, confirm you can still find N1 entries.
+1. Install over Iteration 5 and open Ichiji in airplane mode. Use **Search kanji** to find 丁 by glyph, by `4th calendar sign`, and by `ひのと`. Open the N1 result and go Back to confirm the query is still there. With only N5 active in Settings, confirm you can still find N1 entries.
 2. In 丁’s details, tap **Play stroke order** and watch both strokes draw in order. Tap **Replay stroke order** to repeat. Try a more complex kanji and verify playback in both themes, with larger text and with TalkBack.
 3. Tap **Add bookmark**, force-stop and reopen Ichiji, then open **Bookmarks** from Home. Open the saved entry, tap **Remove bookmark**, and check that it disappears when you go Back.
 4. Open **Progress** and note both streaks. On a fresh test profile, grade two answers on the same local day and confirm the current and longest counts are both one. After reaching the daily quota, answer a **Practice anyway** quiz and confirm the streak values stay the same.
 5. On an emulator, advance the device clock to the next local day. Confirm the current streak stays active before grading, and grows by one after a graded answer. Skip the next day, then confirm the current streak is zero and the longest streak is still two. Keep Progress open across rollover to check that it updates in place.
+
+## Iteration 7 checks
+
+### Backup behavior
+
+Settings exports UTF-8 JSON with `version: 1`, a `learning` array and a `studyDays` array. A learning row contains the bundled kanji literal, status, ease, interval, nullable next review day and review count. A study-day row contains its date and the new-card and review counts. Dates use local epoch day numbers. Export captures both tables together. Bookmarks, preferences and bundled data are outside the progress backup.
+
+Import asks for confirmation before opening the file picker, then fully replaces review progress, mastery, daily usage and streak history. A valid empty backup clears those tables. Malformed JSON, duplicate or unknown entries, invalid field values, unsupported versions and files over 8 Mi characters are rejected. On failure, current progress remains intact. The Android document picker can use local storage with the device offline.
+
+### Phone smoke test
+
+1. On Home, verify the daily lock-screen toggle and **Apply today’s wallpaper** follow Today’s Kanji. Open Settings and verify active levels and notification controls are there. Change the active levels and confirm Home updates when you return.
+2. With a launcher widget installed, choose an upcoming daily kanji change time and a reminder just after it. Enable daily lock-screen wallpaper. Compare Home and the widget before and after the change. Confirm the applied image and delivered notification show the kanji for their execution time. Tap the notification and widget to verify the detail links. Repeat with a reminder before the change time. Android can defer background work, so allow time for the workers to run.
+3. Choose Forest or Ink, manually apply from Home, then lock the device. Check the palette, glyph, meaning, cropping and lock-screen placement. Verify the launcher wallpaper stays as it was.
+4. Set one graded-study limit to 0 and verify Review and graded quizzes honor it, then raise the limit and verify it persists after relaunch. On a test device, cross local midnight with a later kanji change time. Verify study quotas reset at midnight and the kanji switches at the configured time.
+5. With sample progress and the device offline, export to Downloads, record the level totals and streaks, then grade a card and mark another kanji known. Import the original file, confirm replacement and compare the earlier totals and streaks. Verify cancelling the file picker preserves progress.
+6. Try System, Light and Dark. Increase system font size to 200% and scroll to the last Settings action. With TalkBack, check section headings, JLPT chip selection, the notification and wallpaper switches, radio choices, time and limit dialogs, file actions and status announcements. Check that Home’s wallpaper controls remain reachable.
+
+Connected tests cover a file round trip, malformed and unsupported backups, transaction rollback, Settings navigation and persistence, semantics, 48 dp targets, Settings scrolling at 200% font scale, and text contrast against the estimated glass backdrop in each theme. The existing Room v1-to-v2 migration test still runs with the exported schema.

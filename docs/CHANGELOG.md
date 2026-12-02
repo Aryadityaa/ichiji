@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02 · Iteration 7
+
+- Open **Settings** for active JLPT levels, daily notifications, the daily kanji change time, wallpaper style, app appearance, and graded-study limits. The lock-screen wallpaper switch and manual apply button are directly below Today’s Kanji.
+- Set the wallpaper style to Indigo, Forest or Ink and choose System, Light or Dark for the app. New-card and review limits still reset at local midnight.
+- Export progress to an offline JSON file and restore review scheduling, mastery, daily usage and streak history from that file.
+
 ## 2026-12-02 · Iteration 6
 
 - Find the daily lock-screen wallpaper switch and manual apply button directly below Today’s Kanji on Home.

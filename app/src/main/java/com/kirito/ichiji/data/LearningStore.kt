@@ -1,7 +1,6 @@
 package com.kirito.ichiji.data
 
 import android.content.Context
-import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -91,6 +90,40 @@ internal abstract class LearningDao {
     @Upsert
     protected abstract suspend fun saveUsage(usage: StudyDayEntity)
 
+    @Query("SELECT * FROM kanji_learning ORDER BY literal")
+    protected abstract suspend fun backupStates(): List<LearningEntity>
+
+    @Query("SELECT * FROM study_day ORDER BY day")
+    protected abstract suspend fun backupDays(): List<StudyDayEntity>
+
+    @Query("SELECT literal FROM kanji")
+    protected abstract suspend fun catalogLiterals(): List<String>
+
+    @Query("DELETE FROM kanji_learning")
+    protected abstract suspend fun clearStates()
+
+    @Query("DELETE FROM study_day")
+    protected abstract suspend fun clearDays()
+
+    @Upsert
+    protected abstract suspend fun saveStates(states: List<LearningEntity>)
+
+    @Upsert
+    protected abstract suspend fun saveDays(days: List<StudyDayEntity>)
+
+    @Transaction
+    open suspend fun snapshot(): ProgressSnapshot = ProgressSnapshot(backupStates(), backupDays())
+
+    @Transaction
+    open suspend fun restore(snapshot: ProgressSnapshot) {
+        val known = catalogLiterals().toHashSet()
+        if (snapshot.states.any { it.literal !in known }) throw InvalidProgressBackup()
+        clearStates()
+        clearDays()
+        saveStates(snapshot.states)
+        saveDays(snapshot.days)
+    }
+
     @Transaction
     open suspend fun rate(literal: String, rating: ReviewRating, clock: Clock, limits: StudyLimits): StudyWrite {
         val fixedClock = Clock.fixed(clock.instant(), clock.zone)
@@ -140,16 +173,11 @@ internal class LearningStore @Inject constructor(
     catalog: KanjiRepository,
     activeLevels: ActiveLevelSettings,
     calendar: LocalCalendar,
-    @ApplicationContext context: Context
+    @ApplicationContext context: Context,
+    settings: AppSettings = AppSettings(context)
 ) {
     private val dao = database.learningDao()
-    private val limits = context.ichijiSettings.data.map {
-        val defaults = StudyLimits()
-        StudyLimits(
-            it[NewCardLimit]?.coerceAtLeast(0) ?: defaults.newCards,
-            it[ReviewLimit]?.coerceAtLeast(0) ?: defaults.reviews
-        )
-    }.distinctUntilChanged()
+    private val limits = settings.limits
     private val states = dao.observeStates().map { rows -> rows.associate { it.literal to it.toDomain() } }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -172,8 +200,4 @@ internal class LearningStore @Inject constructor(
 
     suspend fun markKnown(literal: String): StudyWrite = dao.markKnown(literal)
 
-    private companion object {
-        val NewCardLimit = intPreferencesKey("study_new_card_limit")
-        val ReviewLimit = intPreferencesKey("study_review_limit")
-    }
 }

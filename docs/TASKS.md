@@ -57,9 +57,11 @@
 
 ## Iteration 7 · Settings, backup and polish
 
-- [ ] Consolidate active-level and notification controls into Settings. Add daily change time, wallpaper style, light/dark/system theme and daily study limit controls. Keep the daily wallpaper switch and manual apply button directly below Today’s Kanji on Home.
-- [ ] Add JSON progress export and import.
-- [ ] Review accessibility, including TalkBack, contrast, font scaling and 48 dp targets.
+- [x] Consolidate active-level and notification controls into Settings. Add daily change time, wallpaper style, light/dark/system theme and daily study limit controls. Keep the daily wallpaper switch and manual apply button directly below Today’s Kanji on Home.
+- [x] Add JSON progress export and import.
+- [x] Review accessibility, including TalkBack, contrast, font scaling and 48 dp targets.
+
+- [ ] Verify TalkBack speech, live scheduled updates and lock-screen rendering on the phone.
 
 ## Iteration 8 · Release preparation
 

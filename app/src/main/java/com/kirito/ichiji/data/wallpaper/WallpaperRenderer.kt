@@ -14,6 +14,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import androidx.core.graphics.createBitmap
 import com.kirito.ichiji.R
+import com.kirito.ichiji.data.WallpaperStyle
 import com.kirito.ichiji.domain.Kanji
 import com.kirito.ichiji.domain.displayMeanings
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -23,7 +24,12 @@ import kotlin.math.roundToInt
 internal class WallpaperRenderer @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) {
-    fun render(kanji: Kanji): Bitmap {
+    fun render(kanji: Kanji, style: WallpaperStyle = WallpaperStyle.INDIGO): Bitmap {
+        val (start, end) = when (style) {
+            WallpaperStyle.INDIGO -> 0xff253963.toInt() to 0xff121b32.toInt()
+            WallpaperStyle.FOREST -> 0xff244b3c.toInt() to 0xff102a21.toInt()
+            WallpaperStyle.INK -> 0xff3d3d45.toInt() to 0xff16161b.toInt()
+        }
         val metrics = context.resources.displayMetrics
         val shortSide = minOf(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(1)
         val longSide = maxOf(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(1)
@@ -57,7 +63,7 @@ internal class WallpaperRenderer @Inject constructor(
             val backdrop = Paint().apply {
                 shader = LinearGradient(
                     0f, 0f, width.toFloat(), height.toFloat(),
-                    0xff253963.toInt(), 0xff121b32.toInt(), Shader.TileMode.CLAMP
+                    start, end, Shader.TileMode.CLAMP
                 )
             }
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backdrop)

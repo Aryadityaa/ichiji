@@ -30,13 +30,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kirito.ichiji.R
 import com.kirito.ichiji.ui.components.GlassCard
 import com.kirito.ichiji.ui.components.KanjiContent
-import com.kirito.ichiji.ui.components.LevelChips
 import com.kirito.ichiji.ui.learning.StudyButton
 
 @Composable
 internal fun HomeScreen(
     viewModel: DailyKanjiViewModel,
     dueToday: Int?,
+    openSettings: () -> Unit,
     openBrowse: () -> Unit,
     openSearch: () -> Unit,
     openBookmarks: () -> Unit,
@@ -46,7 +46,6 @@ internal fun HomeScreen(
     openProgress: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
     val selection = state.selection
     val kanji = selection?.kanji
     Column(
@@ -77,6 +76,7 @@ internal fun HomeScreen(
             }
         }
         WallpaperControls(viewModel, canApply = kanji != null)
+        StudyButton(stringResource(R.string.settings_title), onClick = openSettings)
         GlassCard(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (dueToday != null) {
@@ -91,36 +91,12 @@ internal fun HomeScreen(
                 StudyButton(stringResource(R.string.progress_title), onClick = openProgress)
             }
         }
-        if (selection != null) {
-            GlassCard(Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        stringResource(R.string.active_levels),
-                        Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    LevelChips(
-                        selectedLevels = selection.activeLevels,
-                        onSelect = viewModel::toggle,
-                        requiredLevel = selection.activeLevels.singleOrNull()
-                    )
-                    if (saveFailed) {
-                        Text(
-                            stringResource(R.string.active_levels_error),
-                            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
-        }
         Button(onClick = openBrowse, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(stringResource(R.string.browse_all))
         }
         StudyButton(stringResource(R.string.search_title), onClick = openSearch)
         StudyButton(stringResource(R.string.bookmarks_title), onClick = openBookmarks)
-        WidgetGuide(viewModel)
-        DailyNotificationControls(viewModel)
+        WidgetGuide()
     }
 }
 

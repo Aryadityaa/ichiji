@@ -1,5 +1,19 @@
 # Iteration log
 
+## 2026-12-02 · Iteration 7
+
+**Goal** — Add persistent Settings and an offline progress backup while keeping the daily lock-screen wallpaper prominent on Home.
+
+**Completed** — Moved active levels and notifications to Settings. Added the daily kanji change time, wallpaper style, app theme and graded-study limits. Home, widgets, wallpaper and notifications share the effective kanji date. Graded study follows the local calendar date. Progress export captures review state, mastery and study-day counters. Import validates the file and replaces progress in a single Room transaction after confirmation.
+
+**Files touched** — Added `AppSettings.kt`, `ProgressBackup.kt` and the Settings screen, ViewModel and notification controls. Updated `MainActivity.kt`, `LearningStore.kt`, `LocalCalendar.kt`, daily surface scheduling, wallpaper work and rendering, Home navigation and controls, shared level chips, the Glance widget and string resources. Added `ProgressBackupTest.kt` and `SettingsScreenTest.kt` and extended the daily scheduling, widget, browsing and wallpaper tests. Updated the architecture, changelog, decisions, roadmap and testing guide.
+
+**Verification** — `assembleDebug`, `test`, `lintDebug` and `connectedDebugAndroidTest` passed with JDK 25. All 37 JVM tests and 20 connected tests passed on the Motorola Edge 50 Pro running Android 16. The connected suite covered file round trips, invalid and unsupported backups, rollback, Settings semantics, 48 dp targets and 200% font scaling in both themes. Lint reported zero errors and 19 existing warnings. The seed check verified all 2,211 kanji. Room schema v2 and its existing migration test were preserved.
+
+**Known gaps** — WorkManager may defer automatic updates. Actual TalkBack speech, native time-picker layout at maximum font scaling, lock-screen cropping and delivery across a live rollover still need hands-on checks.
+
+**Next** — Run the [Iteration 7 phone smoke test](TESTING.md#iteration-7-checks).
+
 ## 2026-12-02 · Iteration 6 Home layout
 
 **Goal** — Make daily lock-screen wallpaper the first feature after Today’s Kanji.

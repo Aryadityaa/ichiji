@@ -14,6 +14,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.state.ToggleableState
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.WorkManager
+import com.kirito.ichiji.data.WallpaperStyle
+import com.kirito.ichiji.data.reminders.dailySurfaces
 import com.kirito.ichiji.data.wallpaper.DailyWallpaperEntryPoint
 import com.kirito.ichiji.data.wallpaper.DailyWallpaperWork
 import com.kirito.ichiji.data.wallpaper.WallpaperRenderer
@@ -62,7 +64,8 @@ class WallpaperTest {
             switch.performClick()
             compose.waitUntil(10_000) { activeWork().isNotEmpty() }
             val scheduled = activeWork().single()
-            assertEquals(nextWallpaperRollover(ZonedDateTime.now()).toInstant().toEpochMilli(),
+            val changeTime = runBlocking { context.dailySurfaces().calendar().changeTime() }
+            assertEquals(nextWallpaperRollover(ZonedDateTime.now(), changeTime).toInstant().toEpochMilli(),
                 scheduled.nextScheduleTimeMillis)
             runBlocking { assertNull(coordinator.setEnabled(true)) }
             assertEquals(scheduled.id, activeWork().single().id)
@@ -89,7 +92,11 @@ class WallpaperTest {
         val original = renderer.render(one)
         val cleaned = renderer.render(one.copy(meanings = listOf("one")))
         val other = renderer.render(seven)
+        val forest = renderer.render(one, WallpaperStyle.FOREST)
+        val ink = renderer.render(one, WallpaperStyle.INK)
         try {
+            assertFalse(original.sameAs(forest))
+            assertFalse(forest.sameAs(ink))
             assertTrue(original.height >= original.width)
             assertTrue(original.height <= 2560)
             assertTrue(original.sameAs(cleaned))
@@ -98,6 +105,8 @@ class WallpaperTest {
             original.recycle()
             cleaned.recycle()
             other.recycle()
+            forest.recycle()
+            ink.recycle()
         }
     }
 }

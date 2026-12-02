@@ -51,6 +51,8 @@ import com.kirito.ichiji.ui.learning.QuizScreen
 import com.kirito.ichiji.ui.learning.ReviewScreen
 import com.kirito.ichiji.ui.learning.StudyViewModel
 import com.kirito.ichiji.ui.learning.StudyButton
+import com.kirito.ichiji.ui.settings.SettingsScreen
+import com.kirito.ichiji.ui.settings.SettingsViewModel
 import kotlinx.coroutines.flow.Flow
 
 private enum class StudyRoute(val title: Int) {
@@ -66,9 +68,11 @@ internal fun IchijiScreen(
     daily: DailyKanjiViewModel,
     catalog: CatalogViewModel,
     study: StudyViewModel,
+    settings: SettingsViewModel,
     detailRequests: Flow<String>
 ) {
     var catalogRoute by rememberSaveable { mutableStateOf<CatalogRoute?>(null) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var about by rememberSaveable { mutableStateOf(false) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var studyRoute by rememberSaveable { mutableStateOf<StudyRoute?>(null) }
@@ -76,16 +80,18 @@ internal fun IchijiScreen(
         detailRequests.collect { literal ->
             catalogRoute = null
             about = false
+            showSettings = false
             studyRoute = null
             detail = literal
         }
     }
     val screenState = rememberSaveableStateHolder()
-    val canGoBack = catalogRoute != null || about || detail != null || studyRoute != null
+    val canGoBack = catalogRoute != null || showSettings || about || detail != null || studyRoute != null
     val goBack: () -> Unit = {
         when {
             detail != null -> detail = null
             about -> about = false
+            showSettings -> showSettings = false
             studyRoute != null -> studyRoute = null
             else -> catalogRoute = null
         }
@@ -95,6 +101,7 @@ internal fun IchijiScreen(
     val title = when {
         detail != null -> R.string.kanji_detail_title
         about -> R.string.about_title
+        showSettings -> R.string.settings_title
         else -> catalogRoute?.title ?: studyRoute?.title ?: R.string.app_name
     }
     Scaffold(
@@ -114,7 +121,7 @@ internal fun IchijiScreen(
                     Modifier.weight(1f).padding(horizontal = 12.dp).semantics { heading() },
                     style = MaterialTheme.typography.titleLarge
                 )
-                if (!about && detail == null && studyRoute == null &&
+                if (!about && !showSettings && detail == null && studyRoute == null &&
                     (catalogRoute == null || catalogRoute == CatalogRoute.BROWSE)
                 ) {
                     ScreenAction(R.string.about_title) { about = true }
@@ -131,6 +138,7 @@ internal fun IchijiScreen(
             when {
                 literal != null -> key(literal) { DetailScreen(catalog, study, literal) }
                 about -> AboutCredits()
+                showSettings -> screenState.SaveableStateProvider("settings") { SettingsScreen(settings) }
                 studyRoute == StudyRoute.REVIEW -> ReviewScreen(study)
                 studyRoute == StudyRoute.QUIZZES -> QuizScreen(study)
                 studyRoute == StudyRoute.PROGRESS -> ProgressScreen(study)
@@ -146,6 +154,7 @@ internal fun IchijiScreen(
                     HomeScreen(
                         daily,
                         dueToday = load.overview?.dueToday,
+                        openSettings = { showSettings = true },
                         openBrowse = { catalogRoute = CatalogRoute.BROWSE },
                         openSearch = { catalogRoute = CatalogRoute.SEARCH },
                         openBookmarks = { catalogRoute = CatalogRoute.BOOKMARKS },

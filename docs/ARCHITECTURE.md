@@ -49,6 +49,12 @@ Ichiji uses a single Android app module with Kotlin, Compose and Material 3. The
 - Preferences DataStore saves bookmarked literals. The catalog ViewModel joins them with the bundled catalog for the Bookmarks screen. Search indexes the same catalog in memory across every level, independent of the daily level selection. Both routes open the existing detail screen.
 - Progress observes positive usage dates from `study_day` alongside `LocalCalendar`. The domain calculates distinct consecutive-day runs. This reuses past graded activity and the existing rating transaction, while practice stays in memory. Room remains at schema v2.
 
+## Iteration 7
+
+- `ui/settings` owns the Settings route and exposes preferences, notification controls and document-picker actions through a Hilt ViewModel. Preferences DataStore stores the daily change minute, wallpaper palette, app theme and graded-study limits. The Compose root applies the chosen appearance to the existing glass theme. The launcher widget follows the host appearance.
+- `LocalCalendar` observes the device clock and derives an effective daily-kanji date using the chosen local change time. Home, the three widgets, wallpaper and notifications use that date. Widget and wallpaper workers target the next change. Study counters, due dates and streak computation continue to use local calendar dates.
+- The backup data layer reads and writes UTF-8 JSON. Room snapshots and replaces both progress tables transactionally. Catalog validation runs inside the restore transaction before deletion. The database remains at schema v2.
+
 ## Planned boundaries
 
 - `ui` uses Compose and MVVM. ViewModels call domain use cases and expose observable screen state with Kotlin Flow.
