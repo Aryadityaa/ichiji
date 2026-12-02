@@ -42,6 +42,12 @@ internal data class KanjiStrokeEntity(
 internal interface KanjiDao {
     @Query("SELECT * FROM kanji WHERE level = :level ORDER BY strokeCount, literal")
     fun observeLevel(level: Int): Flow<List<KanjiEntity>>
+
+    @Query("SELECT * FROM kanji WHERE level IN (:levels)")
+    fun observeLevels(levels: List<Int>): Flow<List<KanjiEntity>>
+
+    @Query("SELECT * FROM kanji WHERE literal = :literal")
+    fun observeKanji(literal: String): Flow<KanjiEntity?>
 }
 
 @Database(entities = [KanjiEntity::class, KanjiStrokeEntity::class], version = 1)

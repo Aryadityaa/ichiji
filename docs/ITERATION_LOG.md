@@ -1,5 +1,33 @@
 # Iteration log
 
+## 2026-12-02 · Iteration 3
+
+**Goal** — Generate and apply an offline wallpaper from Home’s daily kanji and provide opt-in daily lock-screen refresh.
+
+**Completed** — Added Home controls and shared meaning cleanup. The renderer draws the daily glyph and cleaned meanings with the bundled Noto Sans JP. The worker reads the live local date and active levels on every attempt, uses the lock-screen flag, skips a repeated automatic write for the same date and glyph, and realigns its unique request to local midnight. Transient failures get bounded retries and Home shows wallpaper and scheduling errors.
+
+**Files touched** — `data/wallpaper/`, `domain/DisplayMeanings.kt`, `domain/WallpaperUpdate.kt`, `data/DailyKanjiModule.kt`, `ui/components/KanjiContent.kt`, `ui/home/HomeScreen.kt`, `ui/home/DailyKanjiViewModel.kt`, the manifest and string resources, `WallpaperUpdateTest.kt`, `WallpaperTest.kt`, and the iteration docs.
+
+**Verification** — `assembleDebug`, `test`, `lintDebug` and `connectedDebugAndroidTest` passed with JDK 25. Twelve JVM tests and seven connected tests passed on a Motorola Edge 50 Pro running Android 16. Lint reported zero errors and 19 existing warnings.
+
+**Known gaps** — The connected tests render the wallpaper and check scheduling while preserving the phone’s wallpaper. Manual lock-screen placement, launcher isolation, OEM cropping, restricted-device behavior and live overnight refresh remain to be checked. Android can defer the scheduled start.
+
+**Next** — Run the phone smoke checks in [TESTING.md](TESTING.md) and continue with Iteration 4 widgets and notification fallback.
+
+## 2026-12-02 · Iteration 2
+
+**Goal** — Show a deterministic daily kanji, open kanji details from Home and Browse, and use the glass theme throughout the app.
+
+**Completed** — Added the daily use case and local date observation, persisted active levels in Preferences DataStore and defaulted to N5. Home and Browse open the same detail view. Meanings omit numbered radical annotations at display time. Bundled licensed Noto Sans JP and added backdrop blur on Android 12+ with a translucent gradient on earlier versions.
+
+**Files touched** — Daily selection and repository contracts under `domain/`, DataStore and Room queries under `data/`, the launcher and screens under `ui/home/`, shared cards and typography under `ui/components/` and `ui/theme/`, string resources, font and license, JVM and connected tests, and project documentation.
+
+**Verification** — `assembleDebug`, `test`, `lintDebug` and `connectedDebugAndroidTest` passed with JDK 25. Seven JVM tests and five instrumentation tests passed, including level persistence and both detail routes on a Motorola Edge 50 Pro running Android 16. Lint reported zero errors and 19 existing warnings. The bundled catalog passed the seed verification, and Noto Sans JP covers all 2,211 catalog glyphs.
+
+**Known gaps** — The catalog has no example vocabulary. Mastery filtering is tracked in Iteration 5. Full manual checks for TalkBack, large text, both system themes, the pre-Android 12 gradient and live midnight rollover remain open.
+
+**Next** — Generate a daily lock-screen wallpaper from the shared daily selection and schedule updates with WorkManager in Iteration 3.
+
 ## 2026-12-02 · Iteration 1
 
 **Goal** — Bundle licensed kanji data, seed Room and browse the five JLPT levels offline.

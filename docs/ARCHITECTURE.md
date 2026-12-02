@@ -16,9 +16,22 @@ Ichiji uses a single Android app module with Kotlin, Compose and Material 3. The
 - Hilt provides the singleton Room database and Kanji repository. The repository maps DAO flows into domain models, and the catalog ViewModel keeps the selected level in `SavedStateHandle` and exposes loading, error and content state.
 - The launcher opens the level browser. About credits explain the community assignments and link to source documentation and licenses.
 
+## Iteration 2
+
+- The launcher opens today's kanji. Home, Browse, About and kanji details share a Compose screen host. The detail route saves the literal and loads the entry from Room, so both entry points show the same fields.
+- Preferences DataStore keeps the active JLPT levels, defaulting to N5 and requiring at least one level. The browse filter is independent and remains in `SavedStateHandle`.
+- The `DailyKanji` domain use case combines active levels, the matching Room entries and a calendar date. It also accepts a `Clock` for one-shot consumers. A platform adapter emits the local date when observation starts and in response to Android time, date and time-zone broadcasts.
+- `IchijiTheme` draws the light or dark backdrop. On Android 12+, `GlassCard` redraws the region of that backdrop behind the card into a Compose blur layer. Older Android renders the translucent card gradient over the same backdrop. Text is drawn separately in both cases. The shared kanji display uses bundled Noto Sans JP and filters radical annotations from meanings at render time.
+
+## Iteration 3
+
+- Home exposes a daily wallpaper switch and a manual apply button. WorkManager’s unique periodic request is the persisted opt-in. Preferences DataStore records the last successful local date and kanji literal and the latest background result for Home.
+- The manual action and worker share a serialized wallpaper service. Each attempt reads the current local date and resolves it through `DailyKanji`, which reads the current active levels. The bitmap renderer shares Home’s display meaning filter, reads the bundled Noto Sans JP font and applies the bitmap through `WallpaperManager.FLAG_LOCK`.
+- The first update targets the next local start of day. After each completed attempt sequence, the worker updates its existing WorkManager request to the next calendar rollover. Android clock and time-zone changes make the existing request eligible for a catch-up check. WorkManager handles backoff and may defer all runs.
+
 ## Planned boundaries
 
 - `ui` uses Compose and MVVM. ViewModels call domain use cases and expose observable screen state with Kotlin Flow.
 - `domain` owns learning models, repository contracts, daily selection and review scheduling. Keep Android and persistence types outside this layer.
 - `data` implements repository contracts using Room for the seeded kanji catalog and learning progress, and Preferences DataStore for settings. Hilt wires implementations at the Android boundary.
-- The wallpaper worker, widget and notification should consume the same daily selection as the app. Wallpaper updates use WorkManager and write to the lock screen using `WallpaperManager.FLAG_LOCK`. Widget placement depends on host support.
+- The widget and notification should consume the same daily selection as Home and the wallpaper worker. Widget placement depends on host support.

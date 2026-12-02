@@ -1,5 +1,19 @@
 # Engineering decisions
 
+## 2026-12-02 · Iteration 3
+
+- Store wallpaper opt-in as a unique periodic WorkManager request. Use a next-run override for each local rollover to avoid 24-hour drift through daylight-saving changes and delayed runs. Let WorkManager use 15-minute linear backoff for up to two retries after a transient failure. The worker then schedules the next rollover. [WorkManager periodic scheduling](https://developer.android.com/reference/androidx/work/PeriodicWorkRequest.Builder)
+- Resolve the current date and active levels on each attempt. Serialize set, manual apply and background operations. Deduplicate automatic writes by the last successful local date and literal, and allow manual reapply on the same day.
+- Render an in-memory portrait bitmap with the bundled font, a fixed dark gradient and up to four lines of meanings. Limit the bitmap’s long side to 2560 px and ask Android to apply it to the lock screen without backing up the generated image. Reuse the existing Hilt, DataStore and WorkManager dependencies. A Hilt application entry point gives WorkManager’s default worker factory access to the coordinator. [WallpaperManager API](https://developer.android.com/reference/android/app/WallpaperManager)
+
+## 2026-12-02 · Iteration 2
+
+- Select from the active-level pool in stable literal order. Index it by local epoch day modulo pool size. A fixed pool visits every entry before wrapping. A change to the active levels takes effect immediately and can produce a repeat across pools. Mastery filtering belongs with the introduction of mastery records in Iteration 5.
+- Store level names in a Preferences DataStore string set and apply changes atomically. Decode an absent or empty selection as N5 and retain the last selected level when a toggle would empty the set.
+- Use the existing Room schema for active-level and literal queries. Open details by literal and share the kanji display between Home, Browse and detail. Filter meanings containing a numbered radical annotation at the presentation boundary.
+- Bundle the unmodified Japanese regional subset of Noto Sans JP Regular from Noto Sans CJK Sans2.004 with its SIL Open Font License 1.1. Iteration 0 used a system fallback. Use the existing Compose blur modifier for the shared backdrop on Android 12+ and a translucent gradient on earlier releases. This iteration required no new Gradle dependencies. [Noto Sans CJK release](https://github.com/notofonts/noto-cjk/releases/tag/Sans2.004) · [Compose blur](https://developer.android.com/develop/ui/compose/graphics/blur/overview)
+- The bundled kanji data contains no example vocabulary, readings for example words or example-word definitions. Omit the examples section until a licensed vocabulary source is selected and bundled.
+
 ## 2026-12-02 · Iteration 1
 
 - Preserve a pinned KANJIDIC2 field projection to keep regeneration possible after EDRDG rotates its download. Source the levels from a pinned OpenJLPT archive of Jonathan Waller’s lists. Keep the KanjiVG paths in a separate asset and table so each dataset carries its applicable terms. [Data sources](DATA_SOURCES.md)

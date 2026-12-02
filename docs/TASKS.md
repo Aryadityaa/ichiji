@@ -18,14 +18,16 @@
 
 ## Iteration 2 · Daily kanji, detail screen and glass UI
 
-- [ ] Implement and test deterministic daily selection that uses active levels and skips mastered kanji.
-- [ ] Add the daily screen and detail view with meanings, on’yomi, kun’yomi, JLPT level, stroke count and one or two sourced example words with readings and meanings.
-- [ ] Bundle a licensed Noto JP font and apply the glass theme to the daily and detail experiences.
+- [x] Implement and test deterministic daily selection with active levels persisted in DataStore.
+- [x] Add Home and detail screens with meanings, on’yomi, kun’yomi, JLPT level and stroke count. Route to detail from Home and Browse.
+- [x] Filter radical annotations in the UI and apply the glass theme and bundled Noto Sans JP throughout the app.
 
 ## Iteration 3 · Wallpaper and daily work
 
-- [ ] Generate a kanji-and-meaning wallpaper and apply it with `WallpaperManager.FLAG_LOCK`.
-- [ ] Schedule daily refresh through WorkManager and handle failures safely.
+- [x] Generate a kanji-and-meaning wallpaper offline and apply it manually with `WallpaperManager.FLAG_LOCK`.
+- [x] Add an opt-in switch, daily WorkManager refresh and bounded retries with failure feedback.
+- [x] Cover rollover and retry decisions, unique opt-in scheduling and offline bitmap rendering with tests.
+- [ ] Manually verify lock-screen placement, overnight refresh and OEM cropping on representative devices.
 
 ## Iteration 4 · Widgets and notification fallback
 
@@ -36,6 +38,7 @@
 
 - [ ] Implement and test SM-2-style review scheduling.
 - [ ] Add meaning, reading and recognition quizzes and track mastery and per-level progress.
+- [ ] Use recorded mastery to exclude mastered kanji from daily picks.
 
 ## Iteration 6 · Stroke order and study tools
 
@@ -55,6 +58,7 @@
 
 ## Later extras
 
+- [ ] Select and attribute an example vocabulary source, then show up to two sourced examples on kanji details.
 - [ ] Radical and mnemonic breakdown, streak widget and review reminders.
 - [ ] Share as image, additional wallpaper templates and vocabulary per kanji.
 - [ ] Achievements and optional cloud sync.

@@ -24,7 +24,7 @@ internal data class CatalogState(
 
 @HiltViewModel
 internal class CatalogViewModel @Inject constructor(
-    repository: KanjiRepository,
+    private val repository: KanjiRepository,
     private val savedState: SavedStateHandle
 ) : ViewModel() {
     private val selectedLevel = savedState.getStateFlow("level", JlptLevel.N5.name)
@@ -47,4 +47,10 @@ internal class CatalogViewModel @Inject constructor(
     fun select(level: JlptLevel) {
         savedState["level"] = level.name
     }
+
+    fun detail(literal: String) = repository.observeKanji(literal)
+        .map { DetailState(kanji = it, loading = false) }
+        .catch { emit(DetailState(loading = false)) }
 }
+
+internal data class DetailState(val kanji: Kanji? = null, val loading: Boolean = true)

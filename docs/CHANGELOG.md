@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02 · Iteration 3
+
+- Apply today’s kanji and its cleaned meanings to the lock screen from Home, even when offline.
+- Opt in to daily lock-screen wallpaper updates around local midnight. Home reports unsupported devices, policy restrictions and wallpaper failures.
+
+## 2026-12-02 · Iteration 2
+
+- See a daily kanji on Home and choose which JLPT levels supply future picks. The selection also updates for the current day.
+- Open details from the daily card or any browse result. See meanings, on’yomi, kun’yomi, level and stroke count with radical annotations omitted from the displayed meanings.
+- Read bundled Noto Sans JP kanji on frosted glass cards throughout the app, with system light and dark themes.
+
 ## 2026-12-02 · Iteration 1
 
 - Browse 2,211 kanji offline across JLPT N5 through N1 with English meanings, Japanese readings and stroke counts.

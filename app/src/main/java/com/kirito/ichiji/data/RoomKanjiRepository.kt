@@ -10,6 +10,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
@@ -17,19 +18,26 @@ import javax.inject.Singleton
 
 internal class RoomKanjiRepository(private val dao: KanjiDao) : KanjiRepository {
     override fun observeLevel(level: JlptLevel) = dao.observeLevel(level.number)
-        .map { rows ->
-            rows.map { row ->
-                Kanji(
-                    literal = row.literal,
-                    level = level,
-                    strokeCount = row.strokeCount,
-                    meanings = decodeStrings(row.meanings),
-                    onReadings = decodeStrings(row.onReadings),
-                    kunReadings = decodeStrings(row.kunReadings)
-                )
-            }
-        }
+        .toDomain()
+
+    override fun observeLevels(levels: Set<JlptLevel>) =
+        dao.observeLevels(levels.map(JlptLevel::number)).toDomain()
+
+    override fun observeKanji(literal: String) = dao.observeKanji(literal)
+        .map { it?.toKanji() }
         .flowOn(Dispatchers.Default)
+
+    private fun Flow<List<KanjiEntity>>.toDomain() = map { rows -> rows.map { it.toKanji() } }
+        .flowOn(Dispatchers.Default)
+
+    private fun KanjiEntity.toKanji() = Kanji(
+        literal = literal,
+        level = JlptLevel.entries.first { it.number == level },
+        strokeCount = strokeCount,
+        meanings = decodeStrings(meanings),
+        onReadings = decodeStrings(onReadings),
+        kunReadings = decodeStrings(kunReadings)
+    )
 
     private fun decodeStrings(value: String): List<String> {
         val array = JSONArray(value)

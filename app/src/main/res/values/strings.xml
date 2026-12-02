@@ -1,11 +1,35 @@
 <resources>
     <string name="app_name">Ichiji</string>
-    <string name="catalog_title">Browse kanji by level</string>
+    <string name="catalog_title">Browse kanji</string>
     <string name="catalog_level">N%1$d</string>
     <string name="catalog_loading">Loading kanji…</string>
     <string name="catalog_empty">This level has no kanji.</string>
     <string name="catalog_error">The kanji catalog could not be loaded.</string>
-    <string name="catalog_back">Browse</string>
+    <string name="back">Back</string>
+    <string name="today_title">Today’s kanji</string>
+    <string name="daily_empty">There are no kanji for the active levels.</string>
+    <string name="active_levels">Active JLPT levels</string>
+    <string name="active_levels_error">Your active levels could not be saved. Try again.</string>
+    <string name="browse_all">Browse all kanji</string>
+    <string name="wallpaper_title">Lock screen wallpaper</string>
+    <string name="wallpaper_daily_toggle">Update wallpaper daily</string>
+    <string name="wallpaper_apply_today">Apply today’s wallpaper</string>
+    <string name="wallpaper_working">Updating wallpaper…</string>
+    <string name="wallpaper_applied">Today’s wallpaper was applied to your lock screen.</string>
+    <string name="wallpaper_unsupported">This device does not support setting a lock screen wallpaper.</string>
+    <string name="wallpaper_blocked">Android or your device policy blocks wallpaper changes.</string>
+    <string name="wallpaper_no_kanji">There is no daily kanji to use for the wallpaper.</string>
+    <string name="wallpaper_apply_error">Could not apply the lock screen wallpaper. Try again.</string>
+    <string name="wallpaper_daily_error">The last daily wallpaper update failed. You can apply today’s wallpaper manually.</string>
+    <string name="wallpaper_schedule_error">Could not change daily wallpaper updates. Try again.</string>
+    <string name="wallpaper_status_error">Could not load the last daily wallpaper update.</string>
+    <string name="open_kanji_detail">Open kanji details</string>
+    <string name="kanji_detail_title">Kanji details</string>
+    <string name="kanji_detail_unavailable">This kanji could not be loaded.</string>
+    <string name="meaning_unavailable">Meaning unavailable</string>
+    <string name="reading_unavailable">None listed</string>
+    <string name="jlpt_level">JLPT N%1$d</string>
+    <string name="kanji_metadata">%1$s · %2$s</string>
     <string name="catalog_list_separator">", "</string>
     <string name="catalog_on">On’yomi · %1$s</string>
     <string name="catalog_kun">Kun’yomi · %1$s</string>
@@ -34,4 +58,7 @@
     <string name="about_strokes_source_url" translatable="false">https://kanjivg.tagaini.net/</string>
     <string name="about_license_3">CC BY-SA 3.0 license</string>
     <string name="about_license_3_url" translatable="false">https://creativecommons.org/licenses/by-sa/3.0/</string>
+    <string name="about_font_credit">Ichiji displays kanji in Noto Sans JP under the SIL Open Font License 1.1.</string>
+    <string name="about_font_license">Noto Sans JP license</string>
+    <string name="about_font_license_url" translatable="false">https://github.com/notofonts/noto-cjk/blob/523d033d6cb47f4a80c58a35753646f5c3608a78/LICENSE</string>
 </resources>

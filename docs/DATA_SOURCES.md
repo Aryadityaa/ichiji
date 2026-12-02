@@ -32,4 +32,8 @@ Both assets are UTF-8 JSON Lines with LF endings. The catalog orders records by 
 | `catalog.jsonl` | `fb2a19da0a978bd24160a19dc078aed68b24463bbd679860e52293c9798f25fc` |
 | `strokes.jsonl` | `8b92a0f62fa4f4bd3cf81d3bba3bcf8c214bcb0811a435c3727dd5637ee4948a` |
 
-Example vocabulary is planned for Iteration 2. Its source will be selected and attributed when it is bundled.
+The catalog has no example vocabulary. Kanji details omit the examples section. See the Iteration 2 entry in [DECISIONS.md](DECISIONS.md).
+
+## Display font
+
+The APK includes the unmodified Noto Sans JP Regular OTF from the Japanese regional subset in Noto Sans CJK Sans2.004, commit `523d033d6cb47f4a80c58a35753646f5c3608a78`. The font is distributed under the SIL Open Font License 1.1 and the [license text](../app/src/main/assets/fonts/OFL-NotoSansJP.txt) ships with the app. SHA-256 of the font is `dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073`. [Upstream font](https://github.com/notofonts/noto-cjk/blob/523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf)
