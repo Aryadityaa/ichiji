@@ -48,12 +48,16 @@
 
 ## Iteration 6 · Stroke order and study tools
 
-- [ ] Animate licensed KanjiVG stroke data.
-- [ ] Add bookmarks, search and streak counting.
+- [x] Animate licensed KanjiVG stroke data with accessible play and replay controls.
+- [x] Persist bookmarks and browse saved kanji.
+- [x] Search the offline N5–N1 catalog by kanji, meaning or Japanese reading.
+- [x] Show current and longest graded-study streaks and test gaps, rollover and practice behavior.
+- [x] Place the daily lock-screen wallpaper controls directly below Today’s Kanji on Home.
+- [ ] Run the full Iteration 6 phone smoke test, including TalkBack and visual playback checks.
 
 ## Iteration 7 · Settings, backup and polish
 
-- [ ] Consolidate the existing active-level, wallpaper and notification controls into Settings. Add daily change time, wallpaper style, light/dark/system theme and daily study limit controls.
+- [ ] Consolidate active-level and notification controls into Settings. Add daily change time, wallpaper style, light/dark/system theme and daily study limit controls. Keep the daily wallpaper switch and manual apply button directly below Today’s Kanji on Home.
 - [ ] Add JSON progress export and import.
 - [ ] Review accessibility, including TalkBack, contrast, font scaling and 48 dp targets.
 

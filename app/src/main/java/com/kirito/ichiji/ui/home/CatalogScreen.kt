@@ -4,10 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,15 +51,58 @@ internal fun CatalogScreen(viewModel: CatalogViewModel, openDetail: (String) -> 
                 style = MaterialTheme.typography.labelLarge
             )
         }
-        items(state.entries.orEmpty(), key = Kanji::literal) { kanji ->
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(18.dp),
-                onClickLabel = stringResource(R.string.open_kanji_detail),
-                onClick = { openDetail(kanji.literal) }
-            ) {
-                KanjiContent(kanji, large = false)
+        kanjiCards(state.entries.orEmpty(), openDetail)
+    }
+}
+
+@Composable
+internal fun CatalogResultsScreen(viewModel: CatalogViewModel, search: Boolean, openDetail: (String) -> Unit) {
+    val results by (if (search) viewModel.searchResults else viewModel.savedResults).collectAsStateWithLifecycle()
+    val query = if (search) viewModel.query.collectAsStateWithLifecycle().value else ""
+    LazyColumn(
+        modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (search) {
+            item {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = viewModel::search,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.search_query)) },
+                    singleLine = true
+                )
             }
+        }
+        item {
+            val entries = results.entries
+            val message = when {
+                search && query.isBlank() -> stringResource(R.string.search_prompt)
+                results.failed -> stringResource(R.string.catalog_error)
+                entries == null -> stringResource(R.string.catalog_loading)
+                entries.isEmpty() -> stringResource(if (search) R.string.search_empty else R.string.bookmarks_empty)
+                else -> pluralStringResource(R.plurals.catalog_count, entries.size, entries.size)
+            }
+            Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
+        if (!search || query.isNotBlank()) kanjiCards(results.entries.orEmpty(), openDetail, showLevel = true)
+    }
+}
+
+private fun LazyListScope.kanjiCards(
+    entries: List<Kanji>,
+    openDetail: (String) -> Unit,
+    showLevel: Boolean = false
+) {
+    items(entries, key = Kanji::literal) { kanji ->
+        GlassCard(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(18.dp),
+            onClickLabel = stringResource(R.string.open_kanji_detail),
+            onClick = { openDetail(kanji.literal) }
+        ) {
+            KanjiContent(kanji, large = false, showLevel = showLevel)
         }
     }
 }

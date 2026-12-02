@@ -53,7 +53,12 @@ internal fun LevelChips(
 }
 
 @Composable
-internal fun KanjiContent(kanji: Kanji, large: Boolean, modifier: Modifier = Modifier) {
+internal fun KanjiContent(
+    kanji: Kanji,
+    large: Boolean,
+    modifier: Modifier = Modifier,
+    showLevel: Boolean = large
+) {
     val alignment = if (large) Alignment.CenterHorizontally else Alignment.Start
     val textAlign = if (large) TextAlign.Center else TextAlign.Start
     val separator = stringResource(R.string.catalog_list_separator)
@@ -78,7 +83,7 @@ internal fun KanjiContent(kanji: Kanji, large: Boolean, modifier: Modifier = Mod
             Reading(R.string.catalog_kun, kanji.kunReadings, separator, textAlign)
         }
         val strokes = pluralStringResource(R.plurals.catalog_strokes, kanji.strokeCount, kanji.strokeCount)
-        val metadata = if (large) {
+        val metadata = if (showLevel) {
             val level = stringResource(R.string.jlpt_level, kanji.level.number)
             stringResource(R.string.kanji_metadata, level, strokes)
         } else {

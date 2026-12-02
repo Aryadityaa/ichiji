@@ -42,7 +42,7 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app,
 
 ### Phone smoke test
 
-1. Start Ichiji in airplane mode. Note Home’s kanji and meanings, then scroll to **Lock screen wallpaper**. Verify **Update wallpaper daily** starts off on a fresh install.
+1. Start Ichiji in airplane mode. Note Home’s kanji and meanings. Verify **Lock screen wallpaper** is the first section below Today’s Kanji and **Update wallpaper daily** starts off on a fresh install.
 2. Tap **Apply today’s wallpaper**, lock the phone and wake it. Compare the glyph and meanings with Home, check readability around the clock and notifications, and check that the launcher background stayed the same.
 3. Choose different active JLPT levels, wait for Home to update and apply again. Verify the updated wallpaper matches. On a device that restricts wallpaper changes, verify Home shows the device or policy message.
 4. Turn on **Update wallpaper daily** and reopen Ichiji to verify the switch stays on. Leave the app in the background across local midnight and compare the lock screen with the new Home pick after WorkManager runs. Repeat with the phone idle to check that a delayed run uses the current day. On an emulator, change time zones while the feature is enabled and check the wallpaper against Home after the catch-up run.
@@ -80,3 +80,16 @@ The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app,
 - With only N5 active on Home, open Quizzes and select N4 through N1. Start each quiz type and check that it shows a question. Force-stop and reopen the app between starts if you want to check all combinations without grading any cards.
 - On a fresh profile, complete 10 new cards across Review and Quizzes on the same local day. Start another quiz in a level with new cards and no reviews due. Verify that the screen shows the local midnight reset and **Practice anyway**. Answer in practice, then check that the due count and Progress totals stay the same. Use an emulator to cross midnight and check that a graded quiz can start again.
 - On a test profile with a level fully marked as known, select it in Quizzes. Verify the no-eligible-kanji message appears, including when the daily quota is also exhausted.
+
+## Iteration 6 checks
+
+- JVM tests cover literal, meaning and kana matching, distinct study dates, consecutive days, gaps and local midnight.
+- Connected tests cover search and detail navigation, play and replay controls, bookmark persistence and removal, and the contribution of graded and practice answers to streaks. The existing v1-to-v2 migration test still covers the current Room schema.
+
+### Phone smoke test
+
+1. Install over Iteration 5 and open Ichiji in airplane mode. Use **Search kanji** to find 丁 by glyph, by `4th calendar sign`, and by `ひのと`. Open the N1 result and go Back to confirm the query is still there. With only N5 active on Home, confirm you can still find N1 entries.
+2. In 丁’s details, tap **Play stroke order** and watch both strokes draw in order. Tap **Replay stroke order** to repeat. Try a more complex kanji and verify playback in both themes, with larger text and with TalkBack.
+3. Tap **Add bookmark**, force-stop and reopen Ichiji, then open **Bookmarks** from Home. Open the saved entry, tap **Remove bookmark**, and check that it disappears when you go Back.
+4. Open **Progress** and note both streaks. On a fresh test profile, grade two answers on the same local day and confirm the current and longest counts are both one. After reaching the daily quota, answer a **Practice anyway** quiz and confirm the streak values stay the same.
+5. On an emulator, advance the device clock to the next local day. Confirm the current streak stays active before grading, and grows by one after a graded answer. Skip the next day, then confirm the current streak is zero and the longest streak is still two. Keep Progress open across rollover to check that it updates in place.

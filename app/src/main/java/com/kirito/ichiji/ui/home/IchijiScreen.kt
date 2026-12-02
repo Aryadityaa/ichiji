@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,10 +50,15 @@ import com.kirito.ichiji.ui.learning.ProgressScreen
 import com.kirito.ichiji.ui.learning.QuizScreen
 import com.kirito.ichiji.ui.learning.ReviewScreen
 import com.kirito.ichiji.ui.learning.StudyViewModel
+import com.kirito.ichiji.ui.learning.StudyButton
 import kotlinx.coroutines.flow.Flow
 
 private enum class StudyRoute(val title: Int) {
     REVIEW(R.string.review_title), QUIZZES(R.string.quiz_title), PROGRESS(R.string.progress_title)
+}
+
+private enum class CatalogRoute(val title: Int) {
+    BROWSE(R.string.catalog_title), SEARCH(R.string.search_title), BOOKMARKS(R.string.bookmarks_title)
 }
 
 @Composable
@@ -62,26 +68,26 @@ internal fun IchijiScreen(
     study: StudyViewModel,
     detailRequests: Flow<String>
 ) {
-    var browse by rememberSaveable { mutableStateOf(false) }
+    var catalogRoute by rememberSaveable { mutableStateOf<CatalogRoute?>(null) }
     var about by rememberSaveable { mutableStateOf(false) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var studyRoute by rememberSaveable { mutableStateOf<StudyRoute?>(null) }
     LaunchedEffect(detailRequests) {
         detailRequests.collect { literal ->
-            browse = false
+            catalogRoute = null
             about = false
             studyRoute = null
             detail = literal
         }
     }
     val screenState = rememberSaveableStateHolder()
-    val canGoBack = browse || about || detail != null || studyRoute != null
+    val canGoBack = catalogRoute != null || about || detail != null || studyRoute != null
     val goBack: () -> Unit = {
         when {
             detail != null -> detail = null
             about -> about = false
             studyRoute != null -> studyRoute = null
-            else -> browse = false
+            else -> catalogRoute = null
         }
     }
     BackHandler(enabled = canGoBack, onBack = goBack)
@@ -89,8 +95,7 @@ internal fun IchijiScreen(
     val title = when {
         detail != null -> R.string.kanji_detail_title
         about -> R.string.about_title
-        browse -> R.string.catalog_title
-        else -> studyRoute?.title ?: R.string.app_name
+        else -> catalogRoute?.title ?: studyRoute?.title ?: R.string.app_name
     }
     Scaffold(
         containerColor = Color.Transparent,
@@ -109,7 +114,9 @@ internal fun IchijiScreen(
                     Modifier.weight(1f).padding(horizontal = 12.dp).semantics { heading() },
                     style = MaterialTheme.typography.titleLarge
                 )
-                if (!about && detail == null && studyRoute == null) {
+                if (!about && detail == null && studyRoute == null &&
+                    (catalogRoute == null || catalogRoute == CatalogRoute.BROWSE)
+                ) {
                     ScreenAction(R.string.about_title) { about = true }
                 }
             }
@@ -120,21 +127,28 @@ internal fun IchijiScreen(
             contentAlignment = Alignment.TopCenter
         ) {
             val literal = detail
+            val destination = catalogRoute
             when {
-                literal != null -> DetailScreen(catalog, study, literal)
+                literal != null -> key(literal) { DetailScreen(catalog, study, literal) }
                 about -> AboutCredits()
                 studyRoute == StudyRoute.REVIEW -> ReviewScreen(study)
                 studyRoute == StudyRoute.QUIZZES -> QuizScreen(study)
                 studyRoute == StudyRoute.PROGRESS -> ProgressScreen(study)
-                browse -> screenState.SaveableStateProvider("browse") {
-                    CatalogScreen(catalog) { detail = it }
+                destination != null -> screenState.SaveableStateProvider(destination.name) {
+                    if (destination == CatalogRoute.BROWSE) {
+                        CatalogScreen(catalog) { detail = it }
+                    } else {
+                        CatalogResultsScreen(catalog, destination == CatalogRoute.SEARCH) { detail = it }
+                    }
                 }
                 else -> screenState.SaveableStateProvider("home") {
                     val load by study.load.collectAsStateWithLifecycle()
                     HomeScreen(
                         daily,
                         dueToday = load.overview?.dueToday,
-                        openBrowse = { browse = true },
+                        openBrowse = { catalogRoute = CatalogRoute.BROWSE },
+                        openSearch = { catalogRoute = CatalogRoute.SEARCH },
+                        openBookmarks = { catalogRoute = CatalogRoute.BOOKMARKS },
                         openDetail = { detail = it },
                         openReview = { studyRoute = StudyRoute.REVIEW },
                         openQuiz = { studyRoute = StudyRoute.QUIZZES },
@@ -172,7 +186,31 @@ private fun DetailScreen(viewModel: CatalogViewModel, study: StudyViewModel, lit
                 Text(stringResource(status), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
         }
-        if (state.kanji != null) KnownKanjiControl(study, literal)
+        if (state.kanji != null) {
+            BookmarkControl(viewModel, literal)
+            StrokeOrder(viewModel, literal)
+            KnownKanjiControl(study, literal)
+        }
+    }
+}
+
+@Composable
+private fun BookmarkControl(viewModel: CatalogViewModel, literal: String) {
+    val savedStatus = remember(viewModel, literal) { viewModel.savedStatus(literal) }
+    val status by savedStatus.collectAsStateWithLifecycle(initialValue = SavedStatus())
+    val change by viewModel.bookmarkAction.collectAsStateWithLifecycle()
+    val saved = status.saved
+    StudyButton(
+        stringResource(if (saved == true) R.string.bookmark_remove else R.string.bookmark_add),
+        enabled = saved != null && !change.busy
+    ) {
+        if (saved != null) viewModel.setSaved(literal, !saved)
+    }
+    if (status.failed || (change.failed && change.literal == literal)) {
+        Text(
+            stringResource(if (status.failed) R.string.catalog_error else R.string.bookmark_save_failed),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        )
     }
 }
 

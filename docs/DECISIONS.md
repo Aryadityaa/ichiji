@@ -1,5 +1,11 @@
 # Engineering decisions
 
+## 2026-12-02 · Iteration 6
+
+- Store bookmarked literals as a set in the existing Preferences DataStore. Read ordered stroke paths from the existing Room table and use Compose to reveal each path along its length in the KanjiVG coordinate space. Keep Room schema v2 and the existing dependencies.
+- Build an in-memory search index from the bundled Room catalog across all five levels. Match whole or partial literals, case-insensitive English meanings, and Japanese readings with equivalent kana forms and optional dictionary punctuation. Keep results in JLPT, stroke-count and literal order.
+- Calculate streaks from the existing local dates with positive graded-study counters. Count each date once. Allow the current streak to continue through the day after the last graded answer. Preserve the longest run across gaps and ignore dates later than the device’s current local day.
+
 ## 2026-12-02 · Iteration 5 quiz fix
 
 - Let a quiz target any one JLPT level and share the existing study quotas across levels. Apply each quota to buildable questions so an unusable card does not take a slot.

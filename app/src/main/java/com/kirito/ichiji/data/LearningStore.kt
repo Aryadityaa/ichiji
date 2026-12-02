@@ -21,6 +21,7 @@ import com.kirito.ichiji.domain.SrsScheduler
 import com.kirito.ichiji.domain.StudyLimits
 import com.kirito.ichiji.domain.StudyOverview
 import com.kirito.ichiji.domain.StudyUsage
+import com.kirito.ichiji.domain.studyStreaks
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Clock
 import java.time.LocalDate
@@ -77,6 +78,9 @@ internal abstract class LearningDao {
 
     @Query("SELECT * FROM study_day WHERE day = :day")
     abstract fun observeUsage(day: Long): Flow<StudyDayEntity?>
+
+    @Query("SELECT day FROM study_day WHERE newCards > 0 OR reviews > 0")
+    abstract fun observeStudyDays(): Flow<List<Long>>
 
     @Query("SELECT * FROM study_day WHERE day = :day")
     abstract suspend fun usage(day: Long): StudyDayEntity?
@@ -158,6 +162,10 @@ internal class LearningStore @Inject constructor(
     ) { cards, state, levels, (date, usage), caps ->
         StudyOverview(cards, state, levels, date, usage, caps)
     }.flowOn(Dispatchers.Default)
+
+    val streaks = combine(dao.observeStudyDays(), calendar.dates, ::studyStreaks)
+        .distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
 
     suspend fun rate(literal: String, rating: ReviewRating): StudyWrite =
         dao.rate(literal, rating, Clock.systemDefaultZone(), limits.first())

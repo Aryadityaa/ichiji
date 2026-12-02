@@ -14,6 +14,7 @@ import com.kirito.ichiji.domain.QuizQuestion
 import com.kirito.ichiji.domain.QuizType
 import com.kirito.ichiji.domain.ReviewRating
 import com.kirito.ichiji.domain.StudyOverview
+import com.kirito.ichiji.domain.StudyStreaks
 import com.kirito.ichiji.domain.prepareQuiz
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -63,6 +64,7 @@ internal data class QuizSession(
 
 internal data class StudyAction(val busy: Boolean = false, val failed: Boolean = false)
 internal data class StudyLoad(val overview: StudyOverview? = null, val failed: Boolean = false)
+internal data class StreakLoad(val streaks: StudyStreaks? = null, val failed: Boolean = false)
 
 @HiltViewModel
 internal class StudyViewModel @Inject constructor(
@@ -73,6 +75,10 @@ internal class StudyViewModel @Inject constructor(
         .map { StudyLoad(overview = it) }
         .catch { emit(StudyLoad(failed = true)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), StudyLoad())
+    val streaks = store.streaks
+        .map { StreakLoad(streaks = it) }
+        .catch { emit(StreakLoad(failed = true)) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), StreakLoad())
     private val _review = MutableStateFlow<ReviewSession?>(null)
     val review = _review.asStateFlow()
     private val _quiz = MutableStateFlow<QuizState?>(null)

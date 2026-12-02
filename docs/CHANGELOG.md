@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-02 · Iteration 6
+
+- Find the daily lock-screen wallpaper switch and manual apply button directly below Today’s Kanji on Home.
+- Play and replay the bundled KanjiVG stroke order on kanji details.
+- Add or remove bookmarks from details and reopen saved kanji from **Bookmarks** on Home.
+- Search all five JLPT levels offline by kanji, English meaning or Japanese reading.
+- See your current and longest streaks in **Progress**. Graded reviews and quizzes count once per local study day. Practice quizzes leave streaks unchanged.
+
 ## 2026-12-02 · Iteration 5 quiz fix
 
 - Select any JLPT level in Quizzes. Quiz setup skips cards that cannot form a question before applying the daily limits.

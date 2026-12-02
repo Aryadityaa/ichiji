@@ -71,6 +71,7 @@ class DailyKanjiTest {
             override fun observeLevels(levels: Set<JlptLevel>) = flowOf(entries.filter { it.level in levels })
             override fun observeDailyPool(levels: Set<JlptLevel>) = observeLevels(levels)
             override fun observeKanji(literal: String) = flowOf(entries.find { it.literal == literal })
+            override suspend fun strokePaths(literal: String) = emptyList<String>()
         }
         val settings = object : ActiveLevelSettings {
             override val activeLevels = flowOf(n5)

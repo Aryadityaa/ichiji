@@ -1,5 +1,33 @@
 # Iteration log
 
+## 2026-12-02 · Iteration 6 Home layout
+
+**Goal** — Make daily lock-screen wallpaper the first feature after Today’s Kanji.
+
+**Completed** — Moved the daily update switch and manual apply button above the study and catalog controls.
+
+**Files touched** — `HomeScreen.kt`, the changelog, roadmap, testing guide and iteration log.
+
+**Verification** — `assembleDebug`, `test`, `lintDebug` and `connectedDebugAndroidTest` passed. All 35 JVM tests and 15 connected tests passed. Lint reported zero errors and 19 existing warnings.
+
+**Known gaps** — Manual display and lock-screen checks remain in the [phone smoke test](TESTING.md#iteration-3-checks).
+
+**Next** — Open Home on a phone and verify the wallpaper card immediately follows Today’s Kanji.
+
+## 2026-12-02 · Iteration 6
+
+**Goal** — Add stroke-order playback, bookmarks, full-catalog search and local study streaks.
+
+**Completed** — Kanji details now play and replay the bundled KanjiVG paths in order and save bookmarks in Preferences DataStore. Home links to Search and Bookmarks, both of which use the existing kanji details. Progress shows current and longest streaks from recorded graded-study dates. One local date contributes one day, while practice quizzes leave the history unchanged. Room remains at schema v2.
+
+**Files touched** — Catalog and learning data queries, bookmark preferences, the search and streak domain code, Home and detail navigation, stroke playback, the Progress screen, string resources, JVM and connected tests, and the iteration docs.
+
+**Verification** — `assembleDebug`, `test`, `lintDebug` and `connectedDebugAndroidTest` passed with JDK 25. All 35 JVM tests passed. All 15 connected tests passed on a Motorola Edge 50 Pro running Android 16, including the existing migration test. Lint reported zero errors and 19 existing warnings. The seed verification passed for all 2,211 kanji.
+
+**Known gaps** — Full manual verification of stroke direction and rendering, TalkBack, larger text, both system themes and live local rollover remains pending.
+
+**Next** — Run the [Iteration 6 phone smoke test](TESTING.md#iteration-6-checks).
+
 ## 2026-12-02 · Iteration 5 quiz fix
 
 **Goal** — Make quizzes available across all levels and explain why a graded quiz cannot start.

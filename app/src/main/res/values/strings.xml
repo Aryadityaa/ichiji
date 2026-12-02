@@ -123,4 +123,28 @@
     <string name="study_empty">No cards left in today’s study queue.</string>
     <string name="study_load_failed">Couldn’t load your study progress.</string>
     <string name="study_save_failed">Couldn’t save your study progress. Try again.</string>
+    <string name="search_title">Search kanji</string>
+    <string name="search_query">Kanji, meaning, or Japanese reading</string>
+    <string name="search_prompt">Search across JLPT N5 through N1.</string>
+    <string name="search_empty">No matching kanji.</string>
+    <string name="bookmarks_title">Bookmarks</string>
+    <string name="bookmarks_empty">No bookmarks yet. Save a kanji from its details.</string>
+    <string name="bookmark_add">Add bookmark</string>
+    <string name="bookmark_remove">Remove bookmark</string>
+    <string name="bookmark_save_failed">Couldn’t update the bookmark. Try again.</string>
+    <string name="stroke_order">Stroke order</string>
+    <string name="stroke_diagram">Stroke order diagram for %1$s</string>
+    <string name="stroke_unavailable">Stroke order is unavailable.</string>
+    <string name="stroke_play">Play stroke order</string>
+    <string name="stroke_playing">Playing stroke order</string>
+    <string name="stroke_replay">Replay stroke order</string>
+    <string name="streak_title">Study streaks</string>
+    <plurals name="streak_current">
+        <item quantity="one">Current streak: %d day</item>
+        <item quantity="other">Current streak: %d days</item>
+    </plurals>
+    <plurals name="streak_longest">
+        <item quantity="one">Longest streak: %d day</item>
+        <item quantity="other">Longest streak: %d days</item>
+    </plurals>
 </resources>

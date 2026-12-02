@@ -31,6 +31,9 @@ internal class RoomKanjiRepository(private val dao: KanjiDao) : KanjiRepository 
         .map { it?.toKanji() }
         .flowOn(Dispatchers.Default)
 
+    override suspend fun strokePaths(literal: String) =
+        dao.strokePaths(literal)?.let(::decodeStrings).orEmpty()
+
     private fun Flow<List<KanjiEntity>>.toDomain() = map { rows -> rows.map { it.toKanji() } }
         .flowOn(Dispatchers.Default)
 

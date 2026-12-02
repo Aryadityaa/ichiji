@@ -20,4 +20,5 @@ interface KanjiRepository {
     fun observeLevels(levels: Set<JlptLevel>): Flow<List<Kanji>>
     fun observeDailyPool(levels: Set<JlptLevel>): Flow<List<Kanji>>
     fun observeKanji(literal: String): Flow<Kanji?>
+    suspend fun strokePaths(literal: String): List<String>
 }

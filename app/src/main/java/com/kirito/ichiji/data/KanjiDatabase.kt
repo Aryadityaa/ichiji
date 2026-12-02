@@ -55,6 +55,9 @@ internal interface KanjiDao {
 
     @Query("SELECT * FROM kanji WHERE literal = :literal")
     fun observeKanji(literal: String): Flow<KanjiEntity?>
+
+    @Query("SELECT paths FROM kanji_strokes WHERE literal = :literal")
+    suspend fun strokePaths(literal: String): String?
 }
 
 @Database(

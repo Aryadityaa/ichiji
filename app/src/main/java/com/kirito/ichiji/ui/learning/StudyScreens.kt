@@ -208,7 +208,24 @@ private fun QuizSetup(
 @Composable
 internal fun ProgressScreen(viewModel: StudyViewModel) {
     val load by viewModel.load.collectAsStateWithLifecycle()
+    val streakLoad by viewModel.streaks.collectAsStateWithLifecycle()
     StudyPage {
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.streak_title),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium
+                )
+                val streaks = streakLoad.streaks
+                if (streaks != null) {
+                    StudyStatus(pluralStringResource(R.plurals.streak_current, streaks.current, streaks.current))
+                    StudyStatus(pluralStringResource(R.plurals.streak_longest, streaks.longest, streaks.longest))
+                } else {
+                    StudyStatus(stringResource(if (streakLoad.failed) R.string.study_load_failed else R.string.catalog_loading))
+                }
+            }
+        }
         val levels = load.overview?.progress()
         if (levels == null) StudyLoadMessage(load)
         levels?.forEach { progress ->

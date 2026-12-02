@@ -43,6 +43,12 @@ Ichiji uses a single Android app module with Kotlin, Compose and Material 3. The
 - The study ViewModel holds the current review and quiz sessions. Quiz options come from the target kanji’s level in the bundled catalog. The daily selection shared by Home, widget, wallpaper and notification reads the mastery-filtered Room query. A mastery change queues a widget refresh. Wallpaper resolves the updated pick when its manual or daily update runs.
 - Quiz preparation uses the selected JLPT level independently of the active levels for Home and Review. The domain checks whether a card can form a question before applying the shared daily review and new-card limits. Practice sessions score answers in memory and skip the rating and usage transaction.
 
+## Iteration 6
+
+- Detail reads ordered SVG paths by literal from the seeded `kanji_strokes` table. Compose parses them and draws each stroke from start to end in sequence. Playback only runs on request.
+- Preferences DataStore saves bookmarked literals. The catalog ViewModel joins them with the bundled catalog for the Bookmarks screen. Search indexes the same catalog in memory across every level, independent of the daily level selection. Both routes open the existing detail screen.
+- Progress observes positive usage dates from `study_day` alongside `LocalCalendar`. The domain calculates distinct consecutive-day runs. This reuses past graded activity and the existing rating transaction, while practice stays in memory. Room remains at schema v2.
+
 ## Planned boundaries
 
 - `ui` uses Compose and MVVM. ViewModels call domain use cases and expose observable screen state with Kotlin Flow.

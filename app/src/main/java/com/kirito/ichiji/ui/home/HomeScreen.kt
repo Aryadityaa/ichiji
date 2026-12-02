@@ -38,6 +38,8 @@ internal fun HomeScreen(
     viewModel: DailyKanjiViewModel,
     dueToday: Int?,
     openBrowse: () -> Unit,
+    openSearch: () -> Unit,
+    openBookmarks: () -> Unit,
     openDetail: (String) -> Unit,
     openReview: () -> Unit,
     openQuiz: () -> Unit,
@@ -74,6 +76,7 @@ internal fun HomeScreen(
                 Text(stringResource(status), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
         }
+        WallpaperControls(viewModel, canApply = kanji != null)
         GlassCard(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (dueToday != null) {
@@ -114,7 +117,8 @@ internal fun HomeScreen(
         Button(onClick = openBrowse, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(stringResource(R.string.browse_all))
         }
-        WallpaperControls(viewModel, canApply = kanji != null)
+        StudyButton(stringResource(R.string.search_title), onClick = openSearch)
+        StudyButton(stringResource(R.string.bookmarks_title), onClick = openBookmarks)
         WidgetGuide(viewModel)
         DailyNotificationControls(viewModel)
     }
