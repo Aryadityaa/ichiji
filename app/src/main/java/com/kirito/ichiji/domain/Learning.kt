@@ -46,7 +46,7 @@ internal object SrsScheduler {
             ease = (state.ease + easeChange).coerceIn(1.3, 3.5),
             interval = interval,
             nextReview = LocalDate.now(clock).plusDays(interval.toLong()),
-            reviewCount = state.reviewCount + 1
+            reviewCount = state.reviewCount.coerceAtMost(Int.MAX_VALUE - 1) + 1
         )
     }
 }

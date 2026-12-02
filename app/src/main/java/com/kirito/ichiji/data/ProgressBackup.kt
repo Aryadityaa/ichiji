@@ -159,7 +159,7 @@ internal object ProgressJson {
         val interval = fields.count("interval")
         val next = fields["nextReviewDay"]?.let { fields.day("nextReviewDay") }
         val reviews = fields.count("reviewCount")
-        verify(interval <= 36_500 && reviews < Int.MAX_VALUE)
+        verify(interval <= 36_500)
         when (status) {
             LearningStatus.LEARNING.name -> verify(next != null && interval == 1 && reviews > 0)
             LearningStatus.REVIEW.name -> verify(next != null && interval in 2..20 && reviews > 0)

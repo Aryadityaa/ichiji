@@ -112,3 +112,51 @@ Import asks for confirmation before opening the file picker, then fully replaces
 6. Try System, Light and Dark. Increase system font size to 200% and scroll to the last Settings action. With TalkBack, check section headings, JLPT chip selection, the notification and wallpaper switches, radio choices, time and limit dialogs, file actions and status announcements. Check that Home’s wallpaper controls remain reachable.
 
 Connected tests cover a file round trip, malformed and unsupported backups, transaction rollback, Settings navigation and persistence, semantics, 48 dp targets, Settings scrolling at 200% font scale, and text contrast against the estimated glass backdrop in each theme. The existing Room v1-to-v2 migration test still runs with the exported schema.
+
+## Iteration 8 release checks
+
+### Automated coverage
+
+| Area | Coverage |
+| --- | --- |
+| Daily kanji | JVM tests cover stable order, cycle and wraparound, active levels, empty pools, and an injected local clock. Connected tests cover the bundled catalog and daily surface selection. |
+| Review and quiz | JVM tests cover all ratings, interval and ease bounds, count saturation, due dates, quotas, and quiz choices. The connected flow grades one review and one quiz through Home and verifies the summaries. |
+| Streaks | JVM tests cover distinct dates, gaps, rollover, and future-date exclusion. Connected tests cover graded versus practice answers and UI streak changes across restore. |
+| Backup | Android tests cover the platform JSON codec, validation, unknown and duplicate rows, transaction rollback, and maximum review counts. The main flow uses the Settings confirmation, document contract with a supplied local URI, and visible restore result. |
+| Scheduling | JVM tests cover time-zone changes, local changes, daylight saving, late reminders, and wallpaper retry and deduplication. Android tests cover opt-in, scheduling, adjustment, cancellation, and the three Glance sizes. |
+| Layout and I/O | Settings tests exercise compact portrait, short landscape-shaped, and expanded viewports with 200% font scaling in both themes. The signed phone build also showed the Settings backup actions and native time picker in landscape at 200%. Home's StrictMode test checks for app data and SQLite disk operations on the main thread from API 28. |
+
+Room uses suspend and Flow queries. Catalog seed file reads run in the database creation callback on Room's query executor. Backup file access and wallpaper binding run on the I/O dispatcher. DataStore uses its background scope. Review the StrictMode result alongside those call sites because the Home test does not exercise every screen or platform startup path.
+
+The signed APK loaded Home and About on API 26 at 360 dp wide and API 37 at roughly 1,067 dp wide. Manual lock-screen wallpaper application succeeded on API 26. The complete connected suite ran on the Android 16 phone.
+
+### Performance on Motorola Edge 50 Pro, Android 16
+
+| Check | Result |
+| --- | --- |
+| Signed release, first install and seed | 1,057 ms first display, 1,898 ms fully drawn |
+| Signed release, process-cold with the database seeded | 1,047 ms median first display (682–1,778 ms), 1,115 ms median fully drawn (774–1,951 ms), five launches |
+| N1 Browse, 1,232 entries, per-row blur | 35.06% janky frames (216 of 616), 31 ms p50, 42 ms p95 |
+| N1 Browse, translucent gradient | 3.22% janky frames (28 of 869), 9 ms p50, 14 ms p95 |
+| Room, new database and first full query | 727.5 ms, including both seed assets |
+| Room, all 2,211 catalog rows | 43.3 ms median, 125.0 ms p95 |
+| Room, all-level daily pool | 61.6 ms median, 157.8 ms p95 |
+| Room, N1 Browse | 31.7 ms median, 75.4 ms p95 |
+| Room, literal plus stroke lookup | 12.4 ms median, 18.6 ms p95 |
+
+Startup uses `adb shell am start -S -W -n com.kirito.ichiji/.MainActivity` and the corresponding `ActivityTaskManager` fully drawn record. The first run seeds both tables. Later samples force-stop the process and retain the seeded database. Android's installation and compilation state can affect individual runs.
+
+For scroll sampling, open N1, warm the list with a swipe, reset `adb shell dumpsys gfxinfo com.kirito.ichiji reset`, and take ten 350 ms upward swipes with 350 ms between gestures. Read the main `Janky frames` field and frame percentiles from `adb shell dumpsys gfxinfo com.kirito.ichiji`. These are single device runs with the same gesture sequence.
+
+Room numbers come from `CatalogTimingTest` on the debug APK. Each warm query reports 30 samples after three warm-ups. Timing includes coroutine and Room cursor mapping overhead. Read the `IchijiCatalogTiming` entries in the connected test logcat output. Home's StrictMode run found zero app-data or SQLite disk accesses on the main thread.
+
+### Background work
+
+On the signed phone build, the Motorola launcher listed all three Glance receivers. A Small widget rendered the seeded kanji, meaning, and level, opened the corresponding detail, and scheduled widget rollover. Removing the last widget canceled Ichiji's rollover job. A forced JobScheduler run demonstrated worker creation, execution, and rescheduling for widgets and reminders. Wallpaper opt-in registered one deferred job. No Ichiji exact alarm appeared in the alarm service, and widget metadata sets the host update period to zero. The forced reminder ran before eligibility, leaving the visible notification check to the smoke test.
+
+### Phone smoke test
+
+1. Use the APK in [Local release signing](RELEASE.md). If your current Ichiji uses a different signing key, export progress to Downloads before uninstalling it. Install the release with `adb install -r app/build/outputs/apk/release/app-release.apk` or open the APK on your phone and follow Android's installer prompts.
+2. Enable airplane mode with Wi-Fi off. Open Home, browse N1, search a kanji, play its strokes, and open About. Confirm that the daily glyph, catalog, and credits appear. Grade one review and one quiz, export to Downloads, make another change, then import the earlier file and confirm Progress returns to the saved values.
+3. Add an Ichiji widget to the launcher and tap the card to open the displayed kanji. From Home, apply the daily wallpaper if you want to replace your current lock-screen wallpaper. Enable daily wallpaper and notifications and allow Android to deliver a scheduled update. Compare Home, the wallpaper, widget, and reminder after the scheduled time. Test in idle and after reboot. The phone may defer work. [Android Doze and App Standby](https://developer.android.com/training/monitoring-device-state/doze-standby)
+4. Check the layout in portrait and landscape, at 200% text size, and in light and dark mode. Scroll Settings to the backup actions, open the native time picker, and use TalkBack on the daily card and study controls. Test the lock-screen widget picker if your phone offers it.

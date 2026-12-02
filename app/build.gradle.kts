@@ -1,8 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+}
+
+val signingProperties = rootProject.layout.projectDirectory.file("keystore.properties")
+val localSigning = providers.fileContents(signingProperties).asText.orNull?.let { contents ->
+    Properties().apply { load(contents.reader()) }
 }
 
 android {
@@ -21,11 +28,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val localReleaseSigning = localSigning?.let { properties ->
+        signingConfigs.create("localRelease") {
+            fun required(key: String) = properties.getProperty(key)?.takeIf { it.isNotBlank() }
+                ?: error("Missing $key in keystore.properties")
+            storeFile = rootProject.file(required("storeFile"))
+            storePassword = required("storePassword")
+            keyAlias = required("keyAlias")
+            keyPassword = required("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = localReleaseSigning
             optimization {
-                enable = false
+                enable = true
             }
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {

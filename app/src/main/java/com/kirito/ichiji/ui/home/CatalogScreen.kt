@@ -100,7 +100,8 @@ private fun LazyListScope.kanjiCards(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(18.dp),
             onClickLabel = stringResource(R.string.open_kanji_detail),
-            onClick = { openDetail(kanji.literal) }
+            onClick = { openDetail(kanji.literal) },
+            blurBackdrop = false
         ) {
             KanjiContent(kanji, large = false, showLevel = showLevel)
         }

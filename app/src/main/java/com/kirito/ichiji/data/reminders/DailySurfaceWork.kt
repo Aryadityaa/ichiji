@@ -59,13 +59,20 @@ internal class DailyWidgetWork @Inject constructor(
         if (context.ichijiWidgetIds().isNotEmpty()) schedule(ExistingPeriodicWorkPolicy.KEEP)
     }
 
-    suspend fun enqueueRefresh() {
+    suspend fun enqueueRefresh() = lock.withLock {
         if (context.ichijiWidgetIds().isNotEmpty()) {
             manager.enqueueUniqueWork(
-                "daily-kanji-widget-refresh",
+                RefreshWorkName,
                 ExistingWorkPolicy.APPEND_OR_REPLACE,
                 OneTimeWorkRequestBuilder<WidgetRefreshWorker>().build()
             ).await()
+        }
+    }
+
+    suspend fun cancelIfNoWidgets() = lock.withLock {
+        if (context.ichijiWidgetIds().isEmpty()) {
+            manager.cancelUniqueWork(WorkName).await()
+            manager.cancelUniqueWork(RefreshWorkName).await()
         }
     }
 
@@ -87,19 +94,20 @@ internal class DailyWidgetWork @Inject constructor(
 
     private companion object {
         const val WorkName = "daily-kanji-widget-rollover"
+        const val RefreshWorkName = "daily-kanji-widget-refresh"
     }
 }
 
 internal class WidgetRefreshWorker(context: Context, parameters: WorkerParameters) :
     CoroutineWorker(context, parameters) {
-    override suspend fun doWork() = runDailySurfaceWork {
+    override suspend fun doWork() = runDailySurfaceWork(runAttemptCount) {
         applicationContext.dailySurfaces().widgetWork().refreshAndSchedule()
     }
 }
 
 internal class DailyNotificationWorker(context: Context, parameters: WorkerParameters) :
     CoroutineWorker(context, parameters) {
-    override suspend fun doWork() = runDailySurfaceWork {
+    override suspend fun doWork() = runDailySurfaceWork(runAttemptCount) {
         applicationContext.dailySurfaces().notificationWork().deliverAndSchedule()
     }
 }
@@ -134,12 +142,12 @@ internal class DailySurfaceClockReceiver : BroadcastReceiver() {
     }
 }
 
-private suspend fun runDailySurfaceWork(action: suspend () -> Unit): Result = try {
+private suspend fun runDailySurfaceWork(attempt: Int, action: suspend () -> Unit): Result = try {
     action()
     Result.success()
 } catch (cancelled: CancellationException) {
     throw cancelled
 } catch (failure: Exception) {
     Log.w("DailySurfaceWork", "Could not update the daily kanji surface", failure)
-    Result.retry()
+    if (attempt < 2) Result.retry() else Result.failure()
 }

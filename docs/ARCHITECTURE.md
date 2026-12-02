@@ -55,6 +55,13 @@ Ichiji uses a single Android app module with Kotlin, Compose and Material 3. The
 - `LocalCalendar` observes the device clock and derives an effective daily-kanji date using the chosen local change time. Home, the three widgets, wallpaper and notifications use that date. Widget and wallpaper workers target the next change. Study counters, due dates and streak computation continue to use local calendar dates.
 - The backup data layer reads and writes UTF-8 JSON. Room snapshots and replaces both progress tables transactionally. Catalog validation runs inside the restore transaction before deletion. The database remains at schema v2.
 
+## Iteration 8
+
+- Release uses R8 and resource shrinking with explicit compatibility rules for the persisted WorkManager workers. WorkManager continues to use deferrable JobScheduler jobs for daily surfaces. Widget and reminder failures get at most two retries per run. Glance deletion cancels pending Ichiji widget work when the last widget is removed.
+- Android automatic backup and app-data transfer are disabled. The local progress JSON workflow remains available through Settings. The merged release manifest omits network-state and foreground-service capabilities.
+- Home signals fully drawn when daily selection reaches a loaded, empty, or error state. The 2,211-kanji seed and Room schema v2 are unchanged.
+- Browse, search and bookmark rows use the shared translucent gradient without per-row backdrop blur. Stationary cards can still blur the backdrop on Android 12 and later.
+
 ## Planned boundaries
 
 - `ui` uses Compose and MVVM. ViewModels call domain use cases and expose observable screen state with Kotlin Flow.

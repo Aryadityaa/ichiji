@@ -1,5 +1,13 @@
 # Engineering decisions
 
+## 2026-12-03 · Iteration 8
+
+- Enable R8 and resource shrinking for release. Preserve the three persisted WorkManager worker names and constructors explicitly. Use manifest roots and supplied AndroidX rules for the remaining entry points. Keep the signing key outside the checkout and read local signing settings from ignored properties.
+- Disable Android automatic backup and explicitly exclude app data from device transfer. Keep Storage Access Framework import and export for user-selected copies. Remove inherited network-state and foreground-service permissions and the unused foreground worker service.
+- Use device startup and frame timing and a separate Room DAO timing test. Defer a project-authored Baseline Profile until it can be generated and checked with a repeatable release benchmark. No new Gradle dependencies.
+- Use the existing translucent gradient for moving catalog rows. Recreating a backdrop blur layer for each visible row was the main scroll cost addressed in this iteration.
+- Limit failed widget and reminder work to two retries per run. Cancel Ichiji's scheduled refreshes in Glance's last-widget deletion callback. Work stays deferrable through JobScheduler.
+
 ## 2026-12-02 · Iteration 7
 
 - Keep user preferences in the existing Preferences DataStore and reuse the study-limit keys. Use separate calendar and daily-kanji dates. All daily surfaces select by the latter, while graded study dates and the notification delivery limit use the local calendar date. A daylight-saving gap shifts the requested change forward by the gap and an overlap uses the first occurrence.

@@ -33,6 +33,20 @@ class ProgressBackupTest {
     private val today = LocalDate.of(2026, 12, 2)
 
     @Test
+    fun maximumReviewCountCanBeRestoredAndRatedWithoutOverflow() = withDatabase { database, file ->
+        val backup = ProgressBackup(context, database)
+        val uri = Uri.fromFile(file)
+        file.writeText(
+            """{"version":1,"learning":[{"literal":"一","status":"REVIEW","ease":2.5,"interval":6,"nextReviewDay":0,"reviewCount":2147483647}],"studyDays":[]}"""
+        )
+        backup.importFrom(uri)
+        database.learningDao().rate("一", ReviewRating.GOOD, clock(today), StudyLimits())
+        backup.exportTo(uri)
+        backup.importFrom(uri)
+        assertEquals(Int.MAX_VALUE, database.learningDao().state("一")?.reviewCount)
+    }
+
+    @Test
     fun exportAndImportReplaceReviewMasteryAndStudyHistory() = withDatabase { database, file ->
         val dao = database.learningDao()
         val backup = ProgressBackup(context, database)

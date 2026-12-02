@@ -33,6 +33,7 @@ internal fun WidgetGuide() {
             SurfaceHeading(R.string.widget_guide_title)
             Text(stringResource(R.string.widget_home_guide))
             Text(stringResource(lockGuide))
+            Text(stringResource(R.string.background_update_help))
         }
     }
 }

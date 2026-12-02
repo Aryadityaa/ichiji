@@ -1,5 +1,6 @@
 package com.kirito.ichiji.ui.home
 
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +49,7 @@ internal fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val selection = state.selection
     val kanji = selection?.kanji
+    ReportDrawnWhen { selection != null || state.failed }
     Column(
         modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
             .verticalScroll(rememberScrollState())

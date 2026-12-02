@@ -1,5 +1,25 @@
 # Iteration log
 
+## 2026-12-03 · Iteration 8
+
+**Goal** — Verify Ichiji's main flows, improve measured performance, and make a signed offline release.
+
+**Completed** — Audited daily selection, review, streak, backup, and scheduling coverage. Added an end-to-end study and Settings restore flow, a main-thread disk check, catalog timing, and viewport checks. Fixed overflowing review counts on extreme backup records. Removed per-row backdrop blur from scrolling catalog lists, bounded widget and reminder retries, and canceled pending widget refreshes when the last widget is deleted.
+
+**Release and privacy** — Enabled R8 and resource shrinking, preserved the persisted worker names and constructors, and signed the APK and AAB with a local key outside the repository. Removed inherited network-state and foreground-service permissions, disabled Android automatic backup, and excluded app data from transfer. Added OEM battery guidance. Verified About's dictionary, JLPT mapping, KanjiVG, and font credits and licence notices. Application ID and Room schema v2 stay the same.
+
+**Files touched** — Release Gradle configuration, keep rules, ignore rules, manifest and backup policy XML, review and progress backup logic, daily and Glance scheduling, Home and catalog UI, test sources, and the release, privacy, testing and iteration docs.
+
+**Verification** — Debug and signed release builds, 38 JVM tests, lint with zero errors and 19 warnings, 24 connected tests on the Motorola Edge 50 Pro (Android 16), and four seed-converter tests. APK and AAB signatures verified, and bundletool validated the AAB. Packaged seed assets match the checked-in files. The signed APK is 7,228,905 bytes and the AAB is 9,938,945 bytes. The offline signed build opened Home and the N1 catalog, rendered a launcher widget and opened its details with stroke playback. JobScheduler ran the widget and reminder workers on demand. Removing the last widget canceled Ichiji's widget rollover. The wallpaper job registered while enabled. No Ichiji exact alarm was registered.
+
+**Performance** — Initial cold launch reached first display in 1,057 ms and Home fully drawn in 1,898 ms. Median seeded process-cold time was 1,047 ms to first display and 1,115 ms fully drawn. N1 scroll p95 went from 42 ms to 14 ms and jank fell from 35.06% to 3.22%. The full catalog DAO query measured 43.3 ms median. See the [full measurements](TESTING.md#performance-on-motorola-edge-50-pro-android-16).
+
+**Compatibility** — The signed APK loaded the seeded Home card and About credits on a compact API 26 emulator and an expanded API 37 emulator. Manual lock-screen wallpaper application and forced wallpaper and reminder worker execution succeeded on API 26. On the Android 16 phone, the signed Settings screen exposed its backup actions and native time-picker actions in landscape at 200% text size. Removed the two temporary AVDs at the user's request.
+
+**Known gaps** — Live scheduled wallpaper and reminder delivery, lock-screen widget placement, reboot and idle delivery, and TalkBack speech still need hands-on checks. Android can defer WorkManager jobs.
+
+**Next** — Run the remaining [phone smoke steps](TESTING.md#iteration-8-release-checks) before distribution. Play Store listing assets are tracked separately.
+
 ## 2026-12-02 · Iteration 7
 
 **Goal** — Add persistent Settings and an offline progress backup while keeping the daily lock-screen wallpaper prominent on Home.

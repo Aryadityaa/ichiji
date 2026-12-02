@@ -65,8 +65,12 @@
 
 ## Iteration 8 · Release preparation
 
-- [ ] Extend automated and device testing and measure startup and rendering performance.
-- [ ] Produce the release build and Play Store assets.
+- [x] Extend automated testing and measure startup, catalog queries, and list rendering on a physical device.
+- [x] Build and verify the locally signed APK and AAB.
+- [x] Audit offline operation, release permissions, daily jobs, and About credits.
+- [x] Smoke-test the signed APK on API 26 and 37 and run the connected suite on API 36.
+- [ ] Verify live idle, reboot, notification delivery, and lock-screen wallpaper updates on the phone.
+- [ ] Prepare Play Store listing assets for publication.
 
 ## Later extras
 

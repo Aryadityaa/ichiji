@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
@@ -22,7 +23,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.DpSize
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kirito.ichiji.data.AppSettings
@@ -72,11 +75,14 @@ class SettingsScreenTest {
     @OptIn(ExperimentalTestApi::class)
     @Test
     fun settingsActionsFitAtDoubleFontScaleInBothThemes() {
-        for (dark in listOf(false, true)) {
+        val viewports = listOf(DpSize(320.dp, 480.dp), DpSize(640.dp, 360.dp), DpSize(840.dp, 960.dp))
+        for ((size, dark) in viewports.flatMap { size -> listOf(size to false, size to true) }) {
             compose.activityRule.scenario.onActivity { activity ->
                 val viewModel = ViewModelProvider(activity)[SettingsViewModel::class.java]
                 activity.setContent {
-                    DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                    DeviceConfigurationOverride(
+                        DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(2f)
+                    ) {
                         IchijiTheme(darkTheme = dark) {
                             val colors = MaterialTheme.colorScheme
                             SideEffect {

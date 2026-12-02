@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 · Iteration 8
+
+- Added a smaller, signed release build and guidance in Home for late wallpaper, widget, and notification updates.
+- Improved scrolling in Browse, Search, and Bookmarks.
+- Disabled Android automatic backups. Study progress can still be exported or restored as a user-selected JSON file.
+- Fixed review-count overflow when grading cards from a backup at the maximum count and bounded retries for failed widget and reminder work.
+- Removing the last widget cancels its pending refreshes.
+
 ## 2026-12-02 · Iteration 7
 
 - Open **Settings** for active JLPT levels, daily notifications, the daily kanji change time, wallpaper style, app appearance, and graded-study limits. The lock-screen wallpaper switch and manual apply button are directly below Today’s Kanji.

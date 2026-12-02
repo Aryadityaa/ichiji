@@ -70,6 +70,10 @@ internal abstract class DailyKanjiWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override val stateDefinition = null
 
+    override suspend fun onDelete(context: Context, glanceId: GlanceId) {
+        context.dailySurfaces().widgetWork().cancelIfNoWidgets()
+    }
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val entry = context.dailySurfaces()
         val kanji = entry.dailyKanji().observe(entry.calendar().dailyKanjiDates)

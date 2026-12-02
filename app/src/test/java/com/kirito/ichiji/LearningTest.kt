@@ -28,6 +28,16 @@ class LearningTest {
     private val today = LocalDate.now(clock)
 
     @Test
+    fun schedulerCapsIntervalEaseAndReviewCount() {
+        val state = LearningState(LearningStatus.MASTERED, 3.49, 36_500, today, Int.MAX_VALUE - 1)
+        val next = SrsScheduler.schedule(state, ReviewRating.EASY, clock)
+        assertEquals(36_500, next.interval)
+        assertEquals(3.5, next.ease, 0.0001)
+        assertEquals(Int.MAX_VALUE, next.reviewCount)
+        assertEquals(Int.MAX_VALUE, SrsScheduler.schedule(next, ReviewRating.AGAIN, clock).reviewCount)
+    }
+
+    @Test
     fun firstRatingDeterminesIntervalAndEase() {
         val states = ReviewRating.entries.map { SrsScheduler.schedule(LearningState(), it, clock) }
         assertEquals(listOf(1, 1, 1, 4), states.map { it.interval })

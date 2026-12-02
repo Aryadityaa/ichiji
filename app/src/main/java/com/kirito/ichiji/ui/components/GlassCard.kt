@@ -37,6 +37,7 @@ fun GlassCard(
     contentPadding: PaddingValues = PaddingValues(24.dp),
     onClickLabel: String? = null,
     onClick: (() -> Unit)? = null,
+    blurBackdrop: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -56,7 +57,7 @@ fun GlassCard(
             .border(1.dp, colors.primary.copy(alpha = 0.25f), shape)
             .then(interaction)
     ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && backdropSize != null) {
+        if (blurBackdrop && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && backdropSize != null) {
             Canvas(
                 Modifier.matchParentSize()
                     .onGloballyPositioned { origin.value = it.positionInRoot() }
