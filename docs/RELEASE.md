@@ -27,3 +27,11 @@ The sideloadable APK is at `app/build/outputs/apk/release/app-release.apk`. The 
 Upload [`ic_launcher_512.png`](store/ic_launcher_512.png) as the app icon in the Play Console store listing. It is a 512 × 512, 32-bit RGBA PNG under the 1,024 KB limit. Cream extends to all four edges and Play applies the listing mask and shadow. [Play Console asset requirements](https://support.google.com/googleplay/android-developer/answer/9866151)
 
 The Android launcher assets are packaged separately. Inspect the signed release APK for both manifest icon references and the adaptive foreground and monochrome resources after R8 and resource shrinking.
+
+## Sharing a test build
+
+1. Run `./gradlew assembleRelease` from the project root. On Windows, run `./gradlew.bat assembleRelease`. Verify the signed APK at `app/build/outputs/apk/release/app-release.apk` with `apksigner verify --print-certs`.
+2. Copy the APK to `dist/Ichiji-v<versionName>-release.apk` and share the APK and its SHA-256 with testers. Keep the keystore, its passwords, and `keystore.properties` private.
+3. Testers need Android 8.0 (API 26) or newer. Open the APK received directly from the developer. If prompted, open **Settings** and enable **Allow from this source** for the app opening the file. Return to the installer and tap **Install**. [Android installation help](https://support.google.com/pixelphone/answer/7391672)
+4. If Play Protect offers **Install anyway** for an unfamiliar app, confirm the APK came directly from the developer and matches the supplied SHA-256 before continuing. Keep Play Protect enabled and stop if it flags the APK as harmful. [Play Protect help](https://support.google.com/android/answer/2812853)
+5. Open Ichiji and complete or skip setup to reach Home.
