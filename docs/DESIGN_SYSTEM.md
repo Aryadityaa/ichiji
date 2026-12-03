@@ -1,5 +1,13 @@
 # Ichiji design system
 
+## App icon
+
+- Cream `#F9F1E4`, slate `#768AA5`, pink `#FEC0D5`, and ink `#232124` come from the developer's source artwork.
+- Place the tile, blossom, 漢, and accents on a transparent 108 dp adaptive foreground. The centred artwork is about 64 dp wide (59%) within the central 66 dp. The launcher supplies its own mask over the solid cream layer.
+- On Android 13+ themed launchers, use the blossom silhouette and its transparent 漢 cutout. The daily reminder uses a white blossom on a transparent 24 dp canvas. System UI supplies the rendered tint.
+- Android 12+ displays the vector on a cream splash. The same centred art fits within the inner two-thirds of the splash canvas. About uses a 72 dp cream tile with 16 dp corner radii.
+- The [mask comparison](screenshots/icon/mask-preview.png) renders the central 72 dp of the adaptive layers through a circle, a fourth-power squircle, and a rounded square with a corner radius of one quarter of its width.
+
 The Android redesign uses the supplied ten-screen reference. The light tokens were sampled from flat areas of that image. Dark surfaces use lower-saturation versions of the same hues.
 
 | Token | Light | Dark |

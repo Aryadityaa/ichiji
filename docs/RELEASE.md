@@ -21,3 +21,9 @@ Use JDK 25 and the project's Android SDK. Keep the private key outside the repos
 4. Run `./gradlew assembleRelease bundleRelease` or `./gradlew.bat assembleRelease bundleRelease` on Windows. Without the properties file the release build is unsigned. Verify the APK with `apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk` and the bundle with `jarsigner -verify app/build/outputs/bundle/release/app-release.aab`.
 
 The sideloadable APK is at `app/build/outputs/apk/release/app-release.apk`. The Play upload artifact is at `app/build/outputs/bundle/release/app-release.aab`. Keep the accompanying `app/build/outputs/mapping/release/mapping.txt` with the artifacts to decode release stack traces. Before switching from an APK signed with a different key, export progress. Android requires uninstalling the differently signed copy before installation. Backups cover study progress and omit preferences and bookmarks. See the [release smoke test](TESTING.md#iteration-8-release-checks).
+
+## Play Store icon
+
+Upload [`ic_launcher_512.png`](store/ic_launcher_512.png) as the app icon in the Play Console store listing. It is a 512 × 512, 32-bit RGBA PNG under the 1,024 KB limit. Cream extends to all four edges and Play applies the listing mask and shadow. [Play Console asset requirements](https://support.google.com/googleplay/android-developer/answer/9866151)
+
+The Android launcher assets are packaged separately. Inspect the signed release APK for both manifest icon references and the adaptive foreground and monochrome resources after R8 and resource shrinking.

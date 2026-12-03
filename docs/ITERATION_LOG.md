@@ -1,5 +1,19 @@
 # Iteration log
 
+## 2026-12-03 · App icon
+
+**Goal** — Use the developer's original blossom artwork across the Android launcher, splash, reminder, About and Play listing.
+
+**Completed** — Traced a vector foreground, sampled a cream background, and used the bundled Noto Sans JP 漢 outline. Added the themed blossom with a glyph cutout, ten legacy PNGs, a white notification silhouette and a 72 dp About tile with ownership credit. Exported the 512 px Play icon.
+
+**Files touched** — Icon drawables and mipmaps, colour and string resources, platform splash theme, `IchijiScreen.kt`, `DailyNotificationWork.kt`, the supplied artwork, the Play listing PNG, icon captures and the icon documentation.
+
+**Verification** — `assembleDebug`, `assembleRelease`, `test` and `lintDebug` passed with 46 JVM tests and no lint errors. Verified the signed release and its shrunk resources, then installed a locally re-signed copy whose non-signature APK entries matched the signed output byte for byte. Inspected the Motorola Edge 50 Pro (Android 16) [captures](screenshots/icon/README.md). The circle, squircle and rounded-square previews retain the colour artwork and themed cutout.
+
+**Known gaps** — Physical-device checks used API 36. Legacy densities were verified as packaged PNGs. The Motorola dark shade retained low-contrast reminder text after the system theme switch, while the blossom remained visible.
+
+**Next** — Upload the Play listing icon when preparing the store listing.
+
 ## 2026-12-03 · UI polish pass 3
 
 **Goal** — Correct the Motorola wallpaper, onboarding and Learn issues and reorganise Profile without changing learning rules or backup contents.

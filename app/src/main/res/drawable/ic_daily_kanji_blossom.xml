@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.05"
+        android:scaleY="0.05"
+        android:translateX="-1.0000"
+        android:translateY="-0.6500">
+        <path android:name="blossom"
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M181,148 C184,119 205,79 229,76 C244,71 251,88 260,88 C270,88 277,71 292,76 C316,82 336,119 339,148 C367,142 403,150 416,164 C430,177 418,194 417,204 C430,211 444,215 438,237 C432,260 416,286 390,298 C405,322 409,355 397,383 C387,404 371,397 360,397 C356,419 345,430 327,430 C302,429 275,416 260,397 C243,418 216,429 193,430 C176,430 165,421 160,396 C144,399 133,401 124,386 C111,364 113,325 130,298 C106,287 87,259 82,237 C76,216 88,211 103,204 C102,190 91,180 104,166 C120,150 156,142 181,148 Z" />
+    </group>
+</vector>

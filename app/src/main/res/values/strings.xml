@@ -60,6 +60,8 @@
         <item quantity="other">%1$d strokes</item>
     </plurals>
     <string name="about_title">About</string>
+    <string name="about_app_icon_description">Ichiji app icon</string>
+    <string name="about_app_icon_credit">The Ichiji app icon is original artwork owned by the developer.</string>
     <string name="about_community_levels">Ichiji uses community estimates for JLPT levels N5–N1. The JLPT stopped publishing official kanji lists with the 2010 revision, so use the levels as study guides.</string>
     <string name="about_dictionary">Ichiji uses the KANJIDIC2 dictionary file. It is the property of the Electronic Dictionary Research and Development Group and is used in conformance with the Group’s license. Ichiji extracts English meanings, Japanese readings, and stroke counts under CC BY-SA 4.0.</string>
     <string name="about_dictionary_project">KANJIDIC2 documentation</string>

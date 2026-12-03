@@ -1,5 +1,11 @@
 # Engineering decisions
 
+## 2026-12-03 · App icon
+
+- The Ichiji app icon is original artwork owned by the developer. The supplied PNG is archived as `docs/assets/app_icon_source.png`.
+- Rebuild the transparent foreground as a VectorDrawable for sharp edges at launcher size. Trace the blossom, slate tile and accents from the supplied illustration, sample its colours, and use the 漢 outline from the bundled Noto Sans JP Regular font. Tighten the tile corners and bring the lower accents inward for the circle mask.
+- Reuse the foreground in Android 12+ platform splash and About. Use a separate blossom with a transparent 漢 cutout for themed launchers and a solid blossom silhouette for the existing reminder. No runtime or build dependencies were added.
+
 ## 2026-12-03 · UI polish pass 3
 
 - Use Navigation Compose 2.9.7 for one saveable route graph and seekable predictive back, including cancellation. Keep the activity-scoped ViewModels and existing widget and notification detail intents. [Android predictive back](https://developer.android.com/develop/ui/compose/system/predictive-back-setup)

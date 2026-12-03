@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 · App icon
+
+- Added the developer's cherry-blossom and 漢 launcher artwork, a themed launcher variant, and matching Android 12+ splash branding.
+- Daily kanji reminders show a blossom silhouette. About displays the icon and credits the developer's original artwork.
+
 ## 2026-12-03 · UI polish pass 3
 
 - Wallpaper remembers the actual applied style and shows an Apply action as soon as the preview selection differs. Daily wallpaper updates use the last applied style.

@@ -116,3 +116,9 @@
 - [x] Consolidate navigation motion and verify on the Motorola.
 - [x] Run debug and signed release builds, JVM tests, lint and the connected suite.
 - [ ] Check the actual lock-screen crop, live overnight updates and TalkBack speech on the phone.
+
+## App icon
+
+- [x] Add adaptive, themed and legacy launcher assets, splash artwork, notification silhouette and ownership credit.
+- [x] Export the Play Store icon and check circle, squircle and rounded-square masks.
+- [x] Capture and inspect the icon surfaces on the Motorola and confirm the signed R8 release resources.
