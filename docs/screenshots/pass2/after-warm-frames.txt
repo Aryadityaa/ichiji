@@ -1,0 +1,13 @@
+Warmed Android 16 debug run, dark theme, 85% font scale. Three swipe pairs with 250 ms between swipes.
+
+Home scroll
+Total frames rendered: 247
+Janky frames: 37 (14.98%)
+50th percentile: 9ms
+95th percentile: 14ms
+
+Tab switches
+Total frames rendered: 337
+Janky frames: 21 (6.23%)
+50th percentile: 7ms
+95th percentile: 24ms

@@ -51,13 +51,14 @@ class QuizAvailabilityTest {
     fun freshInstallOffersEveryLevelAndTypeWithOnlyN5Active() {
         for (level in JlptLevel.entries) {
             val peers = catalog.filter { it.level == level }
-            for (type in QuizType.entries) {
+            for (type in QuizType.entries.filter { it != QuizType.MIXED }) {
                 val quiz = ready(prepareQuiz(fresh, level, type, QuizMode.SCHEDULED, Random(0)))
                 val labels = peers.map { card ->
                     when (type) {
                         QuizType.KANJI_TO_MEANING -> card.meanings.first()
                         QuizType.KANJI_TO_READING -> card.onReadings.first()
                         QuizType.MEANING_TO_KANJI -> card.literal
+                        QuizType.MIXED -> error("Mixed options have different label sets")
                     }
                 }.toSet()
                 for (question in quiz.questions) {

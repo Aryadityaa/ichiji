@@ -1,5 +1,7 @@
 package com.kirito.ichiji.ui.home
 
+import com.kirito.ichiji.ui.motion.*
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,7 +10,10 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.remember
+import com.kirito.ichiji.ui.components.EmptyState
+import com.kirito.ichiji.ui.components.LoadingState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -24,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kirito.ichiji.R
 import com.kirito.ichiji.domain.Kanji
-import com.kirito.ichiji.ui.components.GlassCard
+import com.kirito.ichiji.ui.components.PastelCard
 import com.kirito.ichiji.ui.components.KanjiContent
 import com.kirito.ichiji.ui.components.LevelChips
 
@@ -32,7 +37,7 @@ import com.kirito.ichiji.ui.components.LevelChips
 internal fun CatalogScreen(viewModel: CatalogViewModel, openDetail: (String) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(
-        modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
+        modifier = Modifier.widthIn(max = 600.dp).fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -45,11 +50,12 @@ internal fun CatalogScreen(viewModel: CatalogViewModel, openDetail: (String) -> 
                 entries.isEmpty() -> stringResource(R.string.catalog_empty)
                 else -> pluralStringResource(R.plurals.catalog_count, entries.size, entries.size)
             }
-            Text(
-                status,
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                style = MaterialTheme.typography.labelLarge
-            )
+            when {
+                state.failed || entries?.isEmpty() == true -> EmptyState(status)
+                entries == null -> LoadingState()
+                else -> Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.labelLarge)
+            }
         }
         kanjiCards(state.entries.orEmpty(), openDetail)
     }
@@ -60,7 +66,7 @@ internal fun CatalogResultsScreen(viewModel: CatalogViewModel, search: Boolean, 
     val results by (if (search) viewModel.searchResults else viewModel.savedResults).collectAsStateWithLifecycle()
     val query = if (search) viewModel.query.collectAsStateWithLifecycle().value else ""
     LazyColumn(
-        modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding(),
+        modifier = Modifier.widthIn(max = 600.dp).fillMaxSize().imePadding(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -84,7 +90,13 @@ internal fun CatalogResultsScreen(viewModel: CatalogViewModel, search: Boolean, 
                 entries.isEmpty() -> stringResource(if (search) R.string.search_empty else R.string.bookmarks_empty)
                 else -> pluralStringResource(R.plurals.catalog_count, entries.size, entries.size)
             }
-            Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            when {
+                results.failed || entries?.isEmpty() == true || (search && query.isBlank()) ->
+                    EmptyState(message, if (search && query.isNotBlank()) stringResource(R.string.polish_clear_search) else null,
+                        if (search && query.isNotBlank()) ({ viewModel.search("") }) else null)
+                entries == null -> LoadingState()
+                else -> Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
         }
         if (!search || query.isNotBlank()) kanjiCards(results.entries.orEmpty(), openDetail, showLevel = true)
     }
@@ -95,13 +107,16 @@ private fun LazyListScope.kanjiCards(
     openDetail: (String) -> Unit,
     showLevel: Boolean = false
 ) {
-    items(entries, key = Kanji::literal) { kanji ->
-        GlassCard(
-            modifier = Modifier.fillMaxWidth(),
+    itemsIndexed(entries, key = { _, kanji -> kanji.literal }) { index, kanji ->
+        val motion = LocalPolishMotion.current
+        val placement = if (motion) Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null,
+            placementSpec = androidx.compose.animation.core.spring(dampingRatio = .8f, stiffness = 200f))
+            else Modifier
+        PastelCard(
+            modifier = placement.fillMaxWidth(),
             contentPadding = PaddingValues(18.dp),
             onClickLabel = stringResource(R.string.open_kanji_detail),
-            onClick = { openDetail(kanji.literal) },
-            blurBackdrop = false
+            onClick = { openDetail(kanji.literal) }
         ) {
             KanjiContent(kanji, large = false, showLevel = showLevel)
         }

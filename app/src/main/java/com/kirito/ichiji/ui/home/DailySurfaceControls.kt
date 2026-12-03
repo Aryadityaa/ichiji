@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kirito.ichiji.R
-import com.kirito.ichiji.ui.components.GlassCard
+import com.kirito.ichiji.ui.components.PastelCard
 import com.kirito.ichiji.ui.widget.lockScreenGuide
 
 @Composable
@@ -28,7 +28,7 @@ internal fun WidgetGuide() {
     var lockGuide by remember(context) { mutableIntStateOf(lockScreenGuide(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { lockGuide = lockScreenGuide(context) }
 
-    GlassCard(Modifier.fillMaxWidth()) {
+    PastelCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SurfaceHeading(R.string.widget_guide_title)
             Text(stringResource(R.string.widget_home_guide))

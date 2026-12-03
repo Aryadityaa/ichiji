@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="pass2_streak_days">
+        <item quantity="one">%d day streak</item>
+        <item quantity="other">%d day streak</item>
+    </plurals>
+    <plurals name="pass2_streak_best">
+        <item quantity="one">Best: %d day</item>
+        <item quantity="other">Best: %d days</item>
+    </plurals>
+    <string name="pass2_day_studied">%1$s, studied</string>
+    <string name="pass2_day_missed">%1$s, no study</string>
+    <string name="pass2_details">Details</string>
+    <string name="pass2_preferences">Preferences</string>
+    <string name="pass2_study_data">Study and data</string>
+    <string name="pass2_app">App</string>
+    <string name="pass2_language">Language</string>
+    <string name="pass2_theme">Theme</string>
+    <string name="pass2_reminders">Reminders</string>
+    <string name="pass2_english">English</string>
+    <string name="pass2_show_guide">Show guide</string>
+    <string name="pass2_drawing_area">Drawing area</string>
+    <string name="pass2_writing_prompt">%1$s · %2$s</string>
+    <string name="pass2_writing_complete">Writing complete</string>
+    <plurals name="pass2_writing_summary">
+        <item quantity="one">You practised %d kanji.</item>
+        <item quantity="other">You practised %d kanji.</item>
+    </plurals>
+    <string name="pass2_done">Done</string>
+    <string name="pass2_material_credit">Material Symbols by Google, licensed under Apache 2.0.</string>
+    <string name="pass2_material_source">Material Symbols source</string>
+    <string name="pass2_material_source_url" translatable="false">https://github.com/google/material-design-icons</string>
+</resources>

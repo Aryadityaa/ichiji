@@ -20,7 +20,9 @@ import com.kirito.ichiji.data.wallpaper.DailyWallpaperWork
 import com.kirito.ichiji.domain.ActiveLevelSettings
 import com.kirito.ichiji.domain.JlptLevel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
 import java.time.LocalTime
+import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,6 +67,17 @@ internal class SettingsViewModel @Inject constructor(
         .catch { mutableNotificationError.value = true }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    fun saveName(value: String) = updateSettings { settings.setName(value) }
+    fun completeOnboarding(name: String? = null, chosen: Set<JlptLevel> = emptySet(), reminder: LocalTime? = null) =
+        updateSettings {
+            if (reminder != null) {
+                notificationWork.setTime(reminder)
+                notificationWork.setEnabled(true)
+            }
+            settings.finishOnboarding(name, chosen)
+            if (chosen.isNotEmpty()) widgets.enqueueRefresh()
+        }
+
     init {
         viewModelScope.launch {
             try {
@@ -97,8 +110,15 @@ internal class SettingsViewModel @Inject constructor(
 
     fun setLimit(newCards: Boolean, value: Int) = updateSettings { settings.setLimit(newCards, value) }
 
+    fun adjustLimit(newCards: Boolean, step: Int) = updateSettings { settings.adjustLimit(newCards, step) }
+
     fun exportProgress(uri: Uri) = transfer(R.string.backup_exported) {
         backup.exportTo(uri)
+        try {
+            settings.recordExport(Instant.now())
+        } catch (failure: IOException) {
+            Log.w("SettingsViewModel", "Could not save the export time", failure)
+        }
         null
     }
 

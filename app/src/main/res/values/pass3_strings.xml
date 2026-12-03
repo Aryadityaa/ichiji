@@ -1,0 +1,34 @@
+<resources>
+    <string name="pass3_applying">Applying…</string>
+    <string name="pass3_applied">Applied ✓</string>
+    <string name="pass3_applied_style">Applied: %1$s</string>
+    <string name="pass3_applied_at">Applied: %1$s · %2$s</string>
+    <string name="pass3_daily_style">Daily updates use %1$s.</string>
+    <string name="pass3_daily_style_initial">Daily updates will start with %1$s.</string>
+    <string name="pass3_style_sakura_night">Sakura Night</string>
+    <string name="pass3_style_aurora">Aurora</string>
+    <string name="pass3_style_moonrise">Moonrise</string>
+    <string name="pass3_style_torii_dawn">Torii Dawn</string>
+    <string name="pass3_style_zen_garden">Zen Garden</string>
+    <string name="pass3_style_seigaiha_waves">Seigaiha Waves</string>
+    <string name="pass3_style_bamboo_mist">Bamboo Mist</string>
+    <string name="pass3_reminder_daily">Daily · %1$s</string>
+    <string name="pass3_learning">Learning</string>
+    <string name="pass3_data">Data</string>
+    <string name="pass3_study_settings">Study settings</string>
+    <string name="pass3_backup_restore">Backup and restore</string>
+    <string name="pass3_daily_limits">Daily study limits</string>
+    <string name="pass3_daily_kanji">Daily kanji</string>
+    <string name="pass3_last_export">Last export: %1$s · %2$s</string>
+    <string name="pass3_backup_local">Ichiji keeps your data on this device. You choose where to save an export.</string>
+    <string name="pass3_decrease">Decrease %1$s</string>
+    <string name="pass3_increase">Increase %1$s</string>
+    <string name="pass3_notifications_allowed">Notification permission is allowed.</string>
+    <string name="pass3_notifications_denied">Notification permission is blocked.</string>
+    <string name="pass3_battery_tip">Battery optimisation may delay reminders. Check Ichiji’s battery settings if reminders arrive late.</string>
+    <string name="pass3_about_version">Version %1$s</string>
+    <string name="pass3_privacy">Ichiji works offline and uses no accounts or analytics. Your study progress and preferences stay on this device.</string>
+    <string name="pass3_edit_limit">Set %1$s, currently %2$s</string>
+    <string name="pass3_minus" translatable="false">−</string>
+    <string name="pass3_plus" translatable="false">+</string>
+</resources>

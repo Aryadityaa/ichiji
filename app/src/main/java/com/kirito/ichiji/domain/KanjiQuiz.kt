@@ -3,7 +3,7 @@ package com.kirito.ichiji.domain
 import java.util.Locale
 import kotlin.random.Random
 
-internal enum class QuizType { KANJI_TO_MEANING, KANJI_TO_READING, MEANING_TO_KANJI }
+internal enum class QuizType { KANJI_TO_MEANING, KANJI_TO_READING, MEANING_TO_KANJI, MIXED }
 
 internal data class QuizQuestion(
     val kanji: Kanji,
@@ -42,10 +42,16 @@ internal fun prepareQuiz(
         state?.status == LearningStatus.MASTERED && state.nextReview == null
     }
     fun questions(cards: List<Kanji>) =
-        cards.asSequence().mapNotNull { buildQuizQuestion(it, type, levelCards, random) }
+        cards.asSequence().mapNotNull { card ->
+            if (type == QuizType.MIXED) {
+                QuizType.entries.filter { it != QuizType.MIXED }.shuffled(random)
+                    .firstNotNullOfOrNull { buildQuizQuestion(card, it, levelCards, random) }
+            } else buildQuizQuestion(card, type, levelCards, random)
+        }
 
+    val count = if (type == QuizType.MIXED) 5 else 10
     if (mode == QuizMode.PRACTICE) {
-        val practice = questions(eligible).take(10).toList()
+        val practice = questions(eligible).take(count).toList()
         return if (practice.isEmpty()) QuizAvailability.NoEligible else QuizAvailability.Ready(practice)
     }
 
@@ -54,7 +60,7 @@ internal fun prepareQuiz(
     val scheduled = (
         questions(overview.dueCards(eligible)).take(reviewSlots) +
             questions(overview.newCards(eligible)).take(newSlots)
-        ).take(10).toList()
+        ).take(count).toList()
     return when {
         scheduled.isNotEmpty() -> QuizAvailability.Ready(scheduled)
         !questions(eligible).any() -> QuizAvailability.NoEligible
@@ -92,6 +98,7 @@ internal fun buildQuizQuestion(
 }
 
 private fun Kanji.quizFacts(type: QuizType): List<String> = when (type) {
+    QuizType.MIXED -> emptyList()
     QuizType.KANJI_TO_READING -> onReadings + kunReadings
     QuizType.KANJI_TO_MEANING, QuizType.MEANING_TO_KANJI -> displayMeanings()
 }

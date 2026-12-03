@@ -18,7 +18,7 @@ interface ActiveLevelSettings {
     }
 }
 
-data class DailyKanjiSelection(val activeLevels: Set<JlptLevel>, val kanji: Kanji?)
+data class DailyKanjiSelection(val activeLevels: Set<JlptLevel>, val kanji: Kanji?, val date: LocalDate)
 
 class DailyKanji(
     private val repository: KanjiRepository,
@@ -31,7 +31,7 @@ class DailyKanji(
     fun observe(dates: Flow<LocalDate>): Flow<DailyKanjiSelection> =
         settings.activeLevels.distinctUntilChanged().flatMapLatest { levels ->
             combine(repository.observeDailyPool(levels), dates) { entries, date ->
-                DailyKanjiSelection(levels, selectDailyKanji(entries, levels, date))
+                DailyKanjiSelection(levels, selectDailyKanji(entries, levels, date), date)
             }
         }
 }

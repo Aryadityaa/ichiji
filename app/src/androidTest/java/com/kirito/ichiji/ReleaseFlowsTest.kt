@@ -8,6 +8,7 @@ import android.net.Uri
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -22,6 +23,7 @@ import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,6 +32,8 @@ import org.junit.runner.RunWith
 class ReleaseFlowsTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before fun openHome() = compose.skipIntro()
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
@@ -46,7 +50,8 @@ class ReleaseFlowsTest {
         empty.writeText("""{"version":1,"learning":[],"studyDays":[]}""")
         try {
             waitFor(label(R.string.today_title))
-            click(R.string.settings_title)
+            compose.onNodeWithText(label(R.string.redesign_profile)).performClick()
+            click(R.string.pass3_backup_restore)
             export(original)
             import(empty)
             runBlocking {
@@ -55,6 +60,7 @@ class ReleaseFlowsTest {
             }
             back()
 
+            compose.onNodeWithText(label(R.string.redesign_home)).performClick()
             click(R.string.review_title)
             click(R.string.review_start)
             click(R.string.review_reveal)
@@ -63,6 +69,7 @@ class ReleaseFlowsTest {
             waitFor(context.resources.getQuantityString(R.plurals.review_summary, 1, 1))
             back()
 
+            compose.onNodeWithText(label(R.string.redesign_learn)).performClick()
             click(R.string.quiz_title)
             click(R.string.quiz_kanji_meaning)
             val model = compose.runOnIdle { ViewModelProvider(activity)[StudyViewModel::class.java] }
@@ -76,19 +83,23 @@ class ReleaseFlowsTest {
             waitFor(context.getString(R.string.quiz_summary, 1, 1))
             back()
 
-            click(R.string.settings_title)
+            compose.onNodeWithText(label(R.string.redesign_profile)).performClick()
+            click(R.string.pass3_backup_restore)
             export(restored)
             import(empty)
             back()
-            click(R.string.progress_title)
+            compose.onNodeWithText(label(R.string.progress_title)).performClick()
+            click(R.string.redesign_jlpt_progress)
             waitFor(context.resources.getQuantityString(R.plurals.streak_current, 0, 0))
             back()
-            click(R.string.settings_title)
+            compose.onNodeWithText(label(R.string.redesign_profile)).performClick()
+            click(R.string.pass3_backup_restore)
             import(restored)
             export(verification)
             assertEquals(restored.readText(), verification.readText())
             back()
-            click(R.string.progress_title)
+            compose.onNodeWithText(label(R.string.progress_title)).performClick()
+            click(R.string.redesign_jlpt_progress)
             waitFor(context.resources.getQuantityString(R.plurals.streak_current, 1, 1))
         } finally {
             runBlocking {
@@ -147,7 +158,7 @@ class ReleaseFlowsTest {
         compose.onNodeWithText(label(id)).performScrollTo().assertIsDisplayed().performClick()
     }
 
-    private fun back() = compose.onNodeWithText(label(R.string.back)).performClick()
+    private fun back() = compose.onNodeWithContentDescription(label(R.string.back)).performClick()
 
     private fun label(id: Int) = compose.activity.getString(id)
 }

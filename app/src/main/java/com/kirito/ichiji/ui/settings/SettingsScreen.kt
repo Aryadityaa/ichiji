@@ -1,6 +1,30 @@
 package com.kirito.ichiji.ui.settings
 
+import com.kirito.ichiji.ui.motion.*
+
 import android.app.TimePickerDialog
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import com.kirito.ichiji.ui.redesign.Page
+import com.kirito.ichiji.data.IchijiPreferences
+import java.time.ZoneId
+import java.time.format.FormatStyle
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import com.kirito.ichiji.ui.components.*
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,7 +44,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -43,69 +67,131 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kirito.ichiji.R
+import com.kirito.ichiji.ui.theme.pastels
 import com.kirito.ichiji.data.ThemeMode
 import com.kirito.ichiji.data.WallpaperStyle
-import com.kirito.ichiji.ui.components.GlassCard
 import com.kirito.ichiji.ui.components.LevelChips
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-internal fun SettingsScreen(viewModel: SettingsViewModel) {
+internal fun StudySettingsPage(viewModel: SettingsViewModel) {
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
-    val current = preferences
     val levels by viewModel.activeLevels.collectAsStateWithLifecycle()
     val message by viewModel.settingsMessage.collectAsStateWithLifecycle()
-    Column(
-        Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    val haptic = rememberLightHaptic()
+    Page {
         message?.let { SettingsStatus(it) }
-        SettingsCard(R.string.active_levels) {
-            Text(stringResource(R.string.settings_keep_level))
-            LevelChips(levels, viewModel::toggleLevel, levels.singleOrNull(), loading = levels.isEmpty())
-            if (current != null) {
-                SettingTimeButton(
-                    current.changeTime,
-                    R.string.settings_change_time,
-                    R.string.settings_pick_change_time,
-                    onChange = viewModel::setChangeTime
-                )
+        SettingsGroup(R.string.active_levels) {
+            LevelChips(levels, { haptic(); viewModel.toggleLevel(it) }, levels.singleOrNull(), loading = levels.isEmpty())
+        }
+        val current = preferences
+        if (current == null) {
+            if (message == null) LoadingState()
+        } else {
+            SettingsGroup(R.string.pass3_daily_limits) {
+                StudyLimitStepper(R.string.settings_new_cards_limit, current.limits.newCards,
+                    step = { viewModel.adjustLimit(newCards = true, step = it) },
+                    onSave = { viewModel.setLimit(newCards = true, value = it) })
+                StudyLimitStepper(R.string.settings_reviews_limit, current.limits.reviews,
+                    step = { viewModel.adjustLimit(newCards = false, step = it) },
+                    onSave = { viewModel.setLimit(newCards = false, value = it) })
+            }
+            SettingsGroup(R.string.pass3_daily_kanji) {
+                SettingTimeButton(current.changeTime, R.string.settings_change_time,
+                    R.string.settings_pick_change_time, onChange = viewModel::setChangeTime)
             }
         }
-        DailyNotificationControls(viewModel)
-        if (current != null) {
-            SettingsCard(R.string.settings_wallpaper_style) {
-                SettingsChoices(
-                    WallpaperStyle.entries, current.wallpaperStyle, WallpaperStyle::label, viewModel::setWallpaperStyle
-                )
-                Text(stringResource(R.string.settings_wallpaper_style_hint))
-            }
-            SettingsCard(R.string.settings_theme) {
-                SettingsChoices(ThemeMode.entries, current.theme, ThemeMode::label, viewModel::setTheme)
-            }
-            SettingsCard(R.string.settings_study_limits) {
-                Text(stringResource(R.string.settings_study_limits_hint))
-                StudyLimitButton(R.string.settings_new_cards_limit, current.limits.newCards) {
-                    viewModel.setLimit(newCards = true, value = it)
-                }
-                StudyLimitButton(R.string.settings_reviews_limit, current.limits.reviews) {
-                    viewModel.setLimit(newCards = false, value = it)
-                }
-            }
-        }
-        BackupControls(viewModel)
     }
 }
 
 @Composable
-private fun SettingsCard(title: Int, content: @Composable () -> Unit) {
-    GlassCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+internal fun BackupPage(viewModel: SettingsViewModel) {
+    Page { BackupControls(viewModel) }
+}
+
+internal enum class PreferenceSheet { REMINDERS, THEME, LANGUAGE }
+
+@Composable
+internal fun ProfilePreferenceSheet(
+    sheet: PreferenceSheet, viewModel: SettingsViewModel, preferences: IchijiPreferences, dismiss: () -> Unit
+) {
+    val title = when (sheet) {
+        PreferenceSheet.REMINDERS -> R.string.pass2_reminders
+        PreferenceSheet.THEME -> R.string.pass2_theme
+        PreferenceSheet.LANGUAGE -> R.string.pass2_language
+    }
+    PreferenceBottomSheet(title, "${sheet.name.lowercase(java.util.Locale.ROOT)}_sheet", dismiss) {
+        when (sheet) {
+            PreferenceSheet.REMINDERS -> DailyNotificationControls(viewModel)
+            PreferenceSheet.THEME -> ThemeOptions(preferences.theme, viewModel::setTheme)
+            PreferenceSheet.LANGUAGE -> {
+                SettingsRow(stringResource(R.string.pass2_english), icon = R.drawable.symbol_language,
+                    modifier = Modifier.selectable(selected = true, role = Role.RadioButton) {},
+                    trailing = { MaterialSymbol(R.drawable.symbol_check) })
+                Text(stringResource(R.string.redesign_language_hint))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PreferenceBottomSheet(
+    title: Int, tag: String, dismiss: () -> Unit, content: @Composable () -> Unit
+) {
+    ModalBottomSheet(
+        onDismissRequest = dismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        dragHandle = { BottomSheetDefaults.DragHandle() }
+    ) {
+        Column(Modifier.fillMaxWidth().testTag(tag).verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsHeading(title)
             content()
         }
+    }
+}
+
+@Composable
+private fun ThemeOptions(selected: ThemeMode, select: (ThemeMode) -> Unit) {
+    val haptic = rememberLightHaptic()
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ThemeMode.entries.forEach { theme ->
+            val active = theme == selected
+            val shape = MaterialTheme.shapes.medium
+            val source = remember { MutableInteractionSource() }
+            Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).pressScale(source)
+                .clip(shape).background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outlineVariant, shape)
+                .selectable(active, interactionSource = source, indication = androidx.compose.material3.ripple(),
+                    role = Role.RadioButton, onClick = { haptic(); select(theme) })
+                .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                ThemePreview(theme)
+                Text(stringResource(theme.label()), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                if (active) MaterialSymbol(R.drawable.symbol_check)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemePreview(theme: ThemeMode) {
+    val shape = MaterialTheme.shapes.small
+    Row(Modifier.size(width = 64.dp, height = 44.dp).clip(shape)) {
+        if (theme != ThemeMode.DARK) MiniPalette(Modifier.weight(1f), Color(0xFFFAF6F3), Color(0xFF171717))
+        if (theme != ThemeMode.LIGHT) MiniPalette(Modifier.weight(1f), Color(0xFF30292D), Color(0xFFF8EFF1))
+    }
+}
+
+@Composable
+private fun MiniPalette(modifier: Modifier, surface: Color, ink: Color) {
+    Column(modifier.height(44.dp).background(surface).padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically)) {
+        Box(Modifier.fillMaxWidth(.70f).height(4.dp).background(ink, CircleShape))
+        Box(Modifier.fillMaxWidth().height(10.dp).background(ink.copy(alpha = .20f), CircleShape))
     }
 }
 
@@ -129,90 +215,89 @@ internal fun SettingTimeButton(
 ) {
     val context = LocalContext.current
     val is24Hour = DateFormat.is24HourFormat(context)
-    val locale = LocalConfiguration.current.locales[0]
-    val pattern = DateFormat.getBestDateTimePattern(locale, if (is24Hour) "Hm" else "hm")
-    val formatted = time.format(DateTimeFormatter.ofPattern(pattern, locale))
+    val formatted = formattedLocalTime(time)
     val dialogTheme = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
         android.R.style.Theme_Material_Dialog_Alert
     } else {
         android.R.style.Theme_Material_Light_Dialog_Alert
     }
-    SettingsButton(stringResource(label, formatted), enabled) {
+    SettingsRow(stringResource(label, formatted), enabled = enabled, icon = R.drawable.symbol_notifications,
+        iconColor = pastels.pink, onClick = {
         TimePickerDialog(context, dialogTheme, { _, hour, minute ->
             onChange(LocalTime.of(hour, minute))
         }, time.hour, time.minute, is24Hour).apply { setTitle(dialogTitle) }.show()
-    }
+    })
 }
 
-@Composable
-private fun <T> SettingsChoices(options: List<T>, selected: T, label: (T) -> Int, onSelect: (T) -> Unit) {
-    Column(Modifier.selectableGroup()) {
-        for (option in options) {
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .selectable(selected = option == selected, role = Role.RadioButton) { onSelect(option) },
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RadioButton(selected = option == selected, onClick = null)
-                Text(stringResource(label(option)), Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-private fun WallpaperStyle.label() = when (this) {
+internal fun WallpaperStyle.label() = when (this) {
     WallpaperStyle.INDIGO -> R.string.wallpaper_style_indigo
     WallpaperStyle.FOREST -> R.string.wallpaper_style_forest
+    WallpaperStyle.PAPER -> R.string.wallpaper_style_paper
     WallpaperStyle.INK -> R.string.wallpaper_style_ink
+    WallpaperStyle.SAKURA_NIGHT -> R.string.pass3_style_sakura_night
+    WallpaperStyle.AURORA -> R.string.pass3_style_aurora
+    WallpaperStyle.MOONRISE -> R.string.pass3_style_moonrise
+    WallpaperStyle.TORII_DAWN -> R.string.pass3_style_torii_dawn
+    WallpaperStyle.ZEN_GARDEN -> R.string.pass3_style_zen_garden
+    WallpaperStyle.SEIGAIHA_WAVES -> R.string.pass3_style_seigaiha_waves
+    WallpaperStyle.BAMBOO_MIST -> R.string.pass3_style_bamboo_mist
 }
 
-private fun ThemeMode.label() = when (this) {
+internal fun ThemeMode.label() = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
 }
 
 @Composable
-private fun StudyLimitButton(label: Int, value: Int, onSave: (Int) -> Unit) {
+internal fun formattedLocalTime(time: LocalTime): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
+    return time.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
+}
+
+@Composable
+private fun StudyLimitStepper(label: Int, value: Int, step: (Int) -> Unit, onSave: (Int) -> Unit) {
     var editing by rememberSaveable { mutableStateOf(false) }
-    SettingsButton(stringResource(R.string.settings_limit_value, stringResource(label), value)) {
-        editing = true
+    val title = stringResource(label)
+    val displayValue = stringResource(R.string.polish_quantity, value)
+    val editLabel = stringResource(R.string.pass3_edit_limit, title, displayValue)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IconPill(stringResource(R.string.pass3_decrease, title), enabled = value > 0, action = { step(-1) }) {
+                Text(stringResource(R.string.pass3_minus), style = MaterialTheme.typography.titleLarge)
+            }
+            TextButton(onClick = { editing = true },
+                modifier = Modifier.weight(1f).sizeIn(minHeight = 48.dp).semantics { contentDescription = editLabel },
+                contentPadding = PaddingValues(4.dp)) {
+                Text(displayValue, textAlign = TextAlign.Center)
+            }
+            IconPill(stringResource(R.string.pass3_increase, title), enabled = value < Int.MAX_VALUE, action = { step(1) }) {
+                Text(stringResource(R.string.pass3_plus), style = MaterialTheme.typography.titleLarge)
+            }
+        }
     }
     if (editing) {
         var input by rememberSaveable { mutableStateOf(value.toString()) }
         val number = input.toIntOrNull()?.takeIf { it >= 0 }
-        AlertDialog(
-            onDismissRequest = { editing = false },
-            title = { Text(stringResource(label)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    OutlinedTextField(
-                        value = input,
-                        onValueChange = { input = it },
-                        label = { Text(stringResource(R.string.settings_limit_input)) },
-                        isError = number == null,
-                        supportingText = {
-                            if (number == null) Text(stringResource(R.string.settings_limit_invalid))
-                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                }
-            },
-            confirmButton = {
-                SettingsButton(stringResource(R.string.settings_save), number != null) {
-                    if (number != null) onSave(number)
-                    editing = false
-                }
-            },
-            dismissButton = { SettingsButton(stringResource(android.R.string.cancel)) { editing = false } }
-        )
+        PreferenceBottomSheet(label, "study_limit_editor", { editing = false }) {
+            OutlinedTextField(input, { input = it }, Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.settings_limit_input)) }, isError = number == null,
+                singleLine = true, supportingText = {
+                    if (number == null) Text(stringResource(R.string.settings_limit_invalid))
+                }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            PrimaryButton(stringResource(R.string.settings_save), enabled = number != null) {
+                if (number != null) onSave(number)
+                editing = false
+            }
+        }
     }
 }
 
 @Composable
 private fun BackupControls(viewModel: SettingsViewModel) {
+    val preferences by viewModel.preferences.collectAsStateWithLifecycle()
     val busy by viewModel.backupBusy.collectAsStateWithLifecycle()
     val status by viewModel.backupMessage.collectAsStateWithLifecycle()
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {
@@ -223,12 +308,15 @@ private fun BackupControls(viewModel: SettingsViewModel) {
     }
     val filename = stringResource(R.string.backup_default_filename)
     var confirmImport by rememberSaveable { mutableStateOf(false) }
-    SettingsCard(R.string.backup_title) {
+    SettingsGroup(R.string.polish_data_backup) {
         Text(stringResource(R.string.backup_description))
-        SettingsButton(stringResource(R.string.backup_export), !busy) {
-            export.launch(filename)
+        Text(stringResource(R.string.pass3_backup_local))
+        preferences?.lastExport?.atZone(ZoneId.systemDefault())?.let {
+            val date = it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+            Text(stringResource(R.string.pass3_last_export, date, formattedLocalTime(it.toLocalTime())))
         }
-        SettingsButton(stringResource(R.string.backup_import), !busy) { confirmImport = true }
+        SettingsRow(stringResource(R.string.backup_export), icon = R.drawable.symbol_cloud_upload, enabled = !busy, onClick = { export.launch(filename) })
+        SettingsRow(stringResource(R.string.backup_import), icon = R.drawable.symbol_cloud_download, iconColor = pastels.sky, enabled = !busy, onClick = { confirmImport = true })
         status?.let { SettingsStatus(it) }
     }
     if (confirmImport) {

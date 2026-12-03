@@ -1,5 +1,35 @@
 # Engineering decisions
 
+## 2026-12-03 · UI polish pass 3
+
+- Use Navigation Compose 2.9.7 for one saveable route graph and seekable predictive back, including cancellation. Keep the activity-scoped ViewModels and existing widget and notification detail intents. [Android predictive back](https://developer.android.com/develop/ui/compose/system/predictive-back-setup)
+
+- Keep the existing stored wallpaper enum IDs. Minimal and Sunset continue to use INDIGO and FOREST. Style selection and the last successful application are distinct, and the daily worker uses the successful style when available. Persist the application record and last export timestamp outside the JSON backup.
+- Leave the daily change time editable in Study settings and display the configured time. Its default stays at midnight.
+- Use Android instrumentation for the real Canvas/Bitmap checks and timings. The button state and reduced-motion transition decisions have JVM coverage.
+- Use shared-axis for Learn and the Home hero. At 5× animator scale on the Motorola, the Learn shared-bounds prototype left a ghost of the source card over Writing and the Home morph displayed both glyphs over the detail card.
+- Material 3 1.4.0 keeps its sheet motion scheme internal. The shared sheet wrapper uses its native drag handle and system animator scale. App theme and routes use the Ichiji durations.
+
+## 2026-12-03 · UI polish pass 2
+
+- Export only the used Rounded Material Symbols from Google's source SVGs to Android vector drawables. Ship the Apache 2.0 text and About attribution. No Gradle dependency was added. [Material Symbols source](https://github.com/google/material-design-icons/tree/master/symbols/web) · [Apache 2.0 license](https://github.com/google/material-design-icons/blob/master/LICENSE)
+- Keep the existing route state and saveable tab state. Compose AnimatedContent owns route transitions and SharedTransitionLayout matches the Home and Detail bounds by literal. The existing Activity Compose dependency supplies predictive back.
+- Read the seven streak dates from the existing combined graded-study and writing activity feed. The writing guide is opt-in within an exercise. The existing writing list can contain fewer than eight entries. Its selection and activity recording still belong to the existing flow.
+- Use an eagerly laid out Home column, a cached radial brush and a glow that runs only while the hero is visible and the list rests. A lazy Home trial produced longer scroll frames on the Motorola. Observe Android motion scales outside the main dispatcher.
+
+## 2026-12-03 · UI polish pass
+
+- Register regular, medium, bold and extra-bold Nunito font instances with explicit variation settings. The bundled variable font declares 200 as its default weight. Include platform font padding and let the bottom bar grow with wrapped labels.
+- Keep flow and route state in the existing Compose and ViewModel owners. Shared controls use Material ripple, Compose animation, and platform haptics. Motion follows the system animator and transition duration settings. Use a scale-and-fade arrival for detail because the two kanji surfaces use different layouts.
+- Keep data, schema, application ID, wallpaper rendering and widget scheduling outside this pass. No new dependencies.
+
+## 2026-12-03 · Iteration 9
+
+- Add Nunito from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/nunito) under the SIL Open Font License 1.1. Keep Noto Sans JP for study glyphs. Icons and onboarding illustrations use original Compose Canvas paths. No new Gradle dependencies. The debug APK changed from 21,133,775 to 20,794,174 bytes with the redesign.
+- Keep opt-in setup preferences, profile name, and writing completion dates in Preferences DataStore. The avatar uses initials or an original silhouette. A completed writing session adds at most one activity day to the streak and leaves SRS and usage limits intact.
+- Introduce Room schema 3. Migration 2→3 creates an empty chart_day table. Successful first grades and first manual mastery increment its daily count within the existing write transaction. The catalog tables and version 1 backup format stay intact. The chart shows activity recorded since this iteration.
+- Keep the persisted Indigo and Forest identifiers and present them as Minimal and Sunset. Preserve Ink and add Paper. Preview and lock-screen application share the wallpaper renderer. Version the deduplication key so a previously applied design can refresh.
+
 ## 2026-12-03 · Iteration 8
 
 - Enable R8 and resource shrinking for release. Preserve the three persisted WorkManager worker names and constructors explicitly. Use manifest roots and supplied AndroidX rules for the remaining entry points. Keep the signing key outside the checkout and read local signing settings from ignored properties.

@@ -61,8 +61,8 @@ internal interface KanjiDao {
 }
 
 @Database(
-    entities = [KanjiEntity::class, KanjiStrokeEntity::class, LearningEntity::class, StudyDayEntity::class],
-    version = 2
+    entities = [KanjiEntity::class, KanjiStrokeEntity::class, LearningEntity::class, StudyDayEntity::class, ChartDayEntity::class],
+    version = 3
 )
 internal abstract class KanjiDatabase : RoomDatabase() {
     abstract fun kanjiDao(): KanjiDao
@@ -72,7 +72,7 @@ internal abstract class KanjiDatabase : RoomDatabase() {
         fun open(context: Context, name: String = "ichiji.db"): KanjiDatabase =
             Room.databaseBuilder(context, KanjiDatabase::class.java, name)
                 .addCallback(CatalogSeed(context.applicationContext))
-                .addMigrations(Migration1To2)
+                .addMigrations(Migration1To2, Migration2To3)
                 .build()
     }
 }

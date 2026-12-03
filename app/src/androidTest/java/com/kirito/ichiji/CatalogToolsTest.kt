@@ -4,6 +4,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -20,6 +21,7 @@ import com.kirito.ichiji.data.Bookmarks
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,9 +31,11 @@ class CatalogToolsTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @Before fun openHome() = compose.skipIntro()
+
     @Test
     fun searchOpensExistingDetailAndRemembersQueryOnBack() {
-        click(R.string.search_title)
+        click(R.string.redesign_search)
         val input = compose.onNode(hasSetTextAction())
         val result = resultFor("丁")
 
@@ -43,7 +47,7 @@ class CatalogToolsTest {
         }
         compose.onNode(result).performClick()
         compose.onNodeWithText(label(R.string.kanji_detail_title)).assertExists()
-        waitFor(hasText("JLPT N1 · 2 strokes"))
+        waitFor(hasText("JLPT N1"))
         click(R.string.stroke_play)
         waitFor(hasText(label(R.string.stroke_replay)))
         compose.onNodeWithContentDescription(compose.activity.getString(R.string.stroke_diagram, "丁")).assertExists()
@@ -61,27 +65,27 @@ class CatalogToolsTest {
         val wasSaved = runBlocking { literal in bookmarks.literals.first() }
         try {
             runBlocking { bookmarks.setSaved(literal, false) }
-            click(R.string.search_title)
+            click(R.string.redesign_search)
             compose.onNode(hasSetTextAction()).performTextReplacement(literal)
             val card = resultFor(literal)
             waitFor(card)
             compose.onNode(card).performClick()
-            waitFor(hasText(label(R.string.bookmark_add)) and isEnabled())
-            click(R.string.bookmark_add)
-            waitFor(hasText(label(R.string.bookmark_remove)))
+            waitFor(hasContentDescription(label(R.string.bookmark_add)) and isEnabled())
+            compose.onNodeWithContentDescription(label(R.string.bookmark_add)).performScrollTo().performClick()
+            waitFor(hasContentDescription(label(R.string.bookmark_remove)))
 
             compose.activityRule.scenario.recreate()
-            waitFor(hasText(label(R.string.bookmark_remove)))
+            waitFor(hasContentDescription(label(R.string.bookmark_remove)))
             back()
             back()
-            click(R.string.bookmarks_title)
+            compose.onNodeWithContentDescription(label(R.string.bookmarks_title)).performClick()
             waitFor(hasClickAction() and hasAnyAncestor(hasScrollToKeyAction()))
             compose.onNode(hasScrollToKeyAction()).performScrollToKey(literal)
             compose.onNode(card).performClick()
             compose.onNodeWithText(label(R.string.kanji_detail_title)).assertExists()
-            waitFor(hasText(label(R.string.bookmark_remove)))
-            click(R.string.bookmark_remove)
-            waitFor(hasText(label(R.string.bookmark_add)))
+            waitFor(hasContentDescription(label(R.string.bookmark_remove)))
+            compose.onNodeWithContentDescription(label(R.string.bookmark_remove)).performScrollTo().performClick()
+            waitFor(hasContentDescription(label(R.string.bookmark_add)))
             assertFalse(runBlocking { literal in bookmarks.literals.first() })
             back()
             compose.waitUntil(15_000) { compose.onAllNodes(card).fetchSemanticsNodes().isEmpty() }
@@ -99,7 +103,7 @@ class CatalogToolsTest {
     }
 
     private fun back() {
-        compose.onNodeWithText(label(R.string.back)).performClick()
+        compose.onNodeWithContentDescription(label(R.string.back)).performClick()
     }
 
     private fun resultFor(literal: String) = hasClickAction() and !hasSetTextAction() and hasText(literal)

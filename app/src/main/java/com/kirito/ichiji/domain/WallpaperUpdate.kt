@@ -1,8 +1,25 @@
 package com.kirito.ichiji.domain
 
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
+
+internal data class WallpaperSelection(val styleId: String, val kanjiId: String, val date: LocalDate)
+
+internal data class AppliedWallpaper(val selection: WallpaperSelection, val time: Instant?)
+
+internal enum class WallpaperButtonState { APPLY, APPLYING, APPLIED }
+
+internal fun wallpaperButtonState(
+    selection: WallpaperSelection?,
+    applied: AppliedWallpaper?,
+    applying: Boolean
+): WallpaperButtonState = when {
+    applying -> WallpaperButtonState.APPLYING
+    selection != null && selection == applied?.selection -> WallpaperButtonState.APPLIED
+    else -> WallpaperButtonState.APPLY
+}
 
 internal enum class WallpaperResult {
     APPLIED, ALREADY_APPLIED, UNSUPPORTED, BLOCKED, NO_KANJI, RETRYABLE_FAILURE, FAILED

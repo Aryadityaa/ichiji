@@ -13,6 +13,31 @@ Install the Android SDK for API 37 and configure the SDK location through Androi
 
 The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. To run the app, open the existing project in Android Studio, select the app run configuration and target a device or emulator running API 26 or newer.
 
+## UI polish phone checks
+
+1. Open a fresh test install. Swipe both ways through the four onboarding pages, check the moving illustration and dots, then verify Skip and complete setup in separate runs. The buttons should stay accessible in landscape and at the largest font size.
+2. On Home, check descenders in the search row, card and tab labels. Scroll to Review and Browse. Open Today’s Kanji, check the stroke animation, then go back. Use See all to open Progress and compare the count and percentage with Home.
+3. Open Learn. Enter a review with cards due, reveal the answer, rate it and finish the session. Verify the reveal, next card and completion feedback. Open Writing and Quiz from Learn.
+4. On Progress, switch Week, Month and Year. With study history present, watch the bars and consistency ring. Check Profile links to the existing app options.
+5. In Settings, switch System, Light and Dark, swipe the wallpaper style previews, and open each time picker and the study limits sheet. Check the system wallpaper through the unchanged Wallpaper flow and use a test backup file when exercising restore.
+6. Repeat key routes at 100%, 150% and 200% font scale, in light and dark and in landscape. Turn on TalkBack and check tab names, selection, row labels and reading order. Enable Android’s Remove animations, revisit Home, and switch tabs. With system haptics off, verify tab changes, ratings and toggles are quiet.
+
+## UI polish device results
+
+- Ran 26 functional instrumentation tests through Gradle on a Motorola Edge 50 Pro, Android 16, with a temporary debug application ID. Verified the regular ID in the APK manifest. The fixed package ID assertion was excluded from the isolated run. The layout test exercised a 320 × 480 dp container in both themes at 100%, 150% and 200%, checking the visible text widths, line bottoms and node height for the card and all five tab labels.
+- The normal signed APK verified with APK Signature Scheme v2 and R8 emitted a mapping. A separate signed and shrunk build with a temporary ID launched on that phone and opened Home and a bundled kanji detail. The regular installed app and its data were left in place. Release Home also exposed all five tabs in landscape at 200% system font scale.
+- The [28 ADB captures](screenshots/ui-polish/README.md) cover light and dark before and after and list each image’s dimensions and size.
+
+The light-theme debug scroll samples use Android `dumpsys gfxinfo` after three vertical swipe pairs per sample on the same phone. Jank is Android’s reported classification. Home and Progress fit the baseline viewport and rendered zero scroll frames, so only the after values are meaningful for those two screens.
+
+| Screen | Before p50 / p95 | After p50 / p95 | Before / after janky frames |
+| --- | --- | --- | --- |
+| Home | — | 12 / 23 ms | — / 18 of 284 (6.34%) |
+| Progress | — | 11 / 18 ms | — / 13 of 327 (3.98%) |
+| Settings | 11 / 24 ms | 14 / 57 ms | 27 of 250 (10.80%) / 51 of 207 (24.64%) |
+
+Across three additional Settings trials after one warm-up swipe pair, the median of the sampled p95 values was 17 ms before and 29 ms after. The median jank rate shifted from 14.29% to 13.36%, with wide variation between runs. These are debug captures of layouts with different scroll lengths. Settings tail frame time remains a regression on this device.
+
 ## Device smoke test
 
 - Launch Ichiji offline. On a fresh install, verify Home selects N5 and shows a kanji with meanings, on’yomi, kun’yomi, level and strokes. Close and reopen it on the same date with the same levels and compare the card.
@@ -160,3 +185,74 @@ On the signed phone build, the Motorola launcher listed all three Glance receive
 2. Enable airplane mode with Wi-Fi off. Open Home, browse N1, search a kanji, play its strokes, and open About. Confirm that the daily glyph, catalog, and credits appear. Grade one review and one quiz, export to Downloads, make another change, then import the earlier file and confirm Progress returns to the saved values.
 3. Add an Ichiji widget to the launcher and tap the card to open the displayed kanji. From Home, apply the daily wallpaper if you want to replace your current lock-screen wallpaper. Enable daily wallpaper and notifications and allow Android to deliver a scheduled update. Compare Home, the wallpaper, widget, and reminder after the scheduled time. Test in idle and after reboot. The phone may defer work. [Android Doze and App Standby](https://developer.android.com/training/monitoring-device-state/doze-standby)
 4. Check the layout in portrait and landscape, at 200% text size, and in light and dark mode. Scroll Settings to the backup actions, open the native time picker, and use TalkBack on the daily card and study controls. Test the lock-screen widget picker if your phone offers it.
+
+## Iteration 9 phone smoke test
+
+1. On a fresh install, step through all four onboarding pages. Configure a name, active levels and a reminder. Relaunch and check that onboarding stays dismissed. On another fresh test install, use Skip and verify defaults.
+2. On Home, check the greeting, daily glyph, streak, actual catalog total and due count. Tap the daily play action, use Search and Bookmarks, and open Review yesterday.
+3. In detail, check meanings, kana, stroke count and level. Toggle the bookmark heart, find mastery in the overflow, and verify stroke playback. Apply the displayed kanji to the lock screen if you want to replace your current wallpaper.
+4. Open Wallpaper. Try both arrows and the four style chips, rotate the phone, then apply the selected design and compare it with the lock screen. Check the existing daily toggle and widget guide.
+5. Open Learn and try SRS Review, Recall Meaning, Recall Reading and the mixed quiz. Check that a reached quota still offers Practice anyway. Write on the canvas, erase a stroke, undo and clear, and show the animated stroke overlay. Complete the writing session and check the streak without changing review counts.
+6. On Progress, switch Week, Month and Year, open the five-level breakdown, and check the seven-day consistency ring. Upgrade a profile with study history and verify the new chart starts empty.
+7. On Profile, edit the name, verify initials, change the theme, open the reminder and backup settings, and read the About licenses. Check the five tabs in both themes, at 200% text size, and in landscape with TalkBack.
+
+The JVM tests cover chart boundaries, consistency, profile handling, onboarding visibility and drawing commands. All 25 functional instrumentation tests passed on the Motorola Edge 50 Pro running Android 16, including navigation and recreation, wallpaper preview and selection, Settings at 200%, and the Room 2→3 migration. The connected run used an isolated debug application ID, and the regular APK's application ID was verified from its manifest.
+
+## UI polish pass 2 checks
+
+1. **Onboarding.** On a fresh test install, swipe through all four pages. Check the parallax, moving dots, centred copy, Skip and Finish setup. Rotate the phone and check that input and the bottom actions remain reachable.
+2. **Home and Detail.** Check greeting, date, search, seven streak dots and the hero in order. Compare the streak with Progress. Tap the bookmark and find the kanji in Bookmarks. Tap the hero or Details, swipe inward from the system back edge, cancel one swipe and finish the next. Tap play and confirm the bundled order plays. Scroll to Progress, Review yesterday and Review.
+3. **Learn and Writing.** Find the Browse card on Learn. Open Writing, draw a curved stroke, erase it, undo and clear. Turn Show guide on and off and play the stroke overlay. Advance to the end of the selected set and check the confirmation and count. In a review, reveal, rate and advance to check the flip, slide and success mark.
+4. **Profile and Settings.** Edit the name, compare the three tiles, and scroll through all three groups. Check the distinct icons and trailing values. Check the reminder switch, time picker, theme selection and wallpaper preview chips in Settings. Read the Material Symbols credit in About. On Wallpaper, move between styles and compare the preview with the existing wallpaper controls.
+5. **Progress and accessibility.** Switch Week, Month and Year and watch the chart and ring. Repeat the main screens in light and dark at 100%, 150% and 200%, including landscape. With TalkBack on, read the seven streak days and use the nav, bookmark and writing controls. Enable Remove animations and repeat a tab switch and reveal. Turn system vibration for touch off and check tab, rating and eraser actions.
+
+The layout tests check the Home order, distinct symbols under their Profile rows and the tab pill's immediate position when motion is off. The typography test checks representative text layouts at 100%, 150% and 200% in a 320 × 480 dp container in both themes. The JVM test covers animation eligibility when either Android duration scale is zero.
+
+### Build and connected results
+
+- `assembleDebug`, `assembleRelease`, `test` and `lintDebug` passed. The JVM suite has 43 passing tests. Lint reported zero errors and 28 warnings.
+- `connectedDebugAndroidTest` passed all 29 functional tests on the Motorola Edge 50 Pro running Android 16. An isolated verification package kept the installed app's study state out of the tests. Both final production APK manifests declare `com.kirito.ichiji`, and the separate application-ID instrumentation test passed on the regular debug package.
+- The production release signature verified with APK Signature Scheme v2 and R8 produced its mapping. The isolated signed, shrunk release opened the live kanji detail, rendered the Profile symbols and completed an eight-card writing exercise. An Android back-edge swipe returned Detail to Home on the regular debug build. With Android's animator duration scale at zero and font scale at 200%, all five tabs remained visible in portrait and landscape. Some narrow labels wrap. [200% portrait](screenshots/pass2/light-profile-font-200.png) · [200% landscape](screenshots/pass2/light-profile-landscape-font-200.png)
+
+See the [light and dark comparisons](screenshots/pass2/README.md), the [before frames](screenshots/pass2/before-frames.txt) and [after frames](screenshots/pass2/after-frames.txt).
+
+### Frame samples
+
+`adb shell dumpsys gfxinfo` on the Motorola Edge 50 Pro, Android 16, with the debug app in dark mode at the phone's original 85% font scale. Home uses three swipe pairs, and switching tabs uses three passes through Learn, Progress, Profile and Home. The warmed sample added a warm-up swipe pair and a 250 ms pause between measured swipes.
+
+| Interaction | Installed build | Pass 2 | Pass 2 warmed |
+| --- | ---: | ---: | ---: |
+| Home scroll | 34 / 305 (11.15%) | 23 / 101 (22.77%) | 37 / 247 (14.98%) |
+| Tab switching | 58 / 692 (8.38%) | 27 / 336 (8.04%) | 21 / 337 (6.23%) |
+
+The pass 2 warmed run recorded a 14 ms Home p95 and 24 ms tab p95. The installed build recorded 28 ms and 31 ms respectively. The janky-frame percentage varies with launch state and swipe pacing. The final debug samples exceed the under-5% target. [Warmed sample](screenshots/pass2/after-warm-frames.txt)
+
+The signed, R8-shrunk verification build on an isolated package rendered Home, Profile icons and a kanji detail on the Motorola. Its warmed sample recorded **6.98%** jank scrolling Home (33/473, p95 23 ms) and **1.57%** switching tabs (11/702, p95 18 ms). The release tab sample meets the target. Home still misses it. [Release frame sample](screenshots/pass2/release-frames.txt)
+
+## UI polish pass 3
+
+1. **Wallpaper state.** Select Ink and apply it. Confirm Applied ✓ is disabled and the card names Ink and the application time. Select Paper. Confirm Apply wallpaper is enabled and the card still names Ink. Switch back and relaunch. Check that a new daily kanji or date enables Apply again. With an active daily wallpaper job, leave a different style selected and check the applied style after the next update.
+2. **Wallpaper rendering and carousel.** Use arrows, swipe the phones and tap a thumbnail. Check that the selected card centres and the main preview agrees with it. Inspect the eleven styles and check the clock, glyph and meanings on an actual lock screen after applying. Compare the OEM crop with the preview and check that the launcher wallpaper stays as it was.
+3. **Onboarding.** Swipe forward and back through a fresh installation. Settle on each page, then check Name, all five JLPT chips and the reminder switch. Repeat in landscape and at 200% font scale with the keyboard visible.
+4. **Profile.** Open each row. Check the reminder switch, native time picker and permission status. Change theme and confirm it persists after relaunch. In Study settings, try both steppers, direct numeric entry, level selection and the existing daily change time. Export and restore a test backup, then confirm the export timestamp. Open Bookmarks, the widget guide and About.
+5. **Navigation.** From Learn, open Browse, Review, Write and each quiz. Push and pop from Home and Learn, try both completed and cancelled predictive back gestures, and check that only immersive flows hide the tab bar. Repeat with Android’s Remove animations setting enabled.
+
+The Motorola Edge 50 Pro captures are saved under [screenshots/pass3](screenshots/pass3). Portrait captures are 1220 × 2712 px. Landscape setup captures at 200% are 2712 × 1220 px. The on-device render test uses a 120 × 267 bitmap for the clock-band and determinism assertions, then times five 1080 × 2400 renders per style. Timings include bitmap allocation and drawing. Android graphics run in instrumentation.
+
+| Style | Median ms | Clock-band luminance |
+| --- | ---: | ---: |
+| Minimal | 90.3 | 0.240 |
+| Sunset | 50.4 | 0.184 |
+| Ink | 45.1 | 0.138 |
+| Paper | 47.7 | 0.220 |
+| Sakura Night | 65.0 | 0.153 |
+| Aurora | 93.6 | 0.165 |
+| Moonrise | 70.6 | 0.170 |
+| Torii Dawn | 28.1 | 0.207 |
+| Zen Garden | 39.4 | 0.223 |
+| Seigaiha Waves | 109.4 | 0.191 |
+| Bamboo Mist | 56.4 | 0.203 |
+
+The signed release smoke run on the Motorola rendered full-size 1152 × 2560 previews for all eleven styles. Minimal, Sunset, Ink and Paper each returned to the centre after restarting the release app. The standard debug and signed release APKs both identify as `com.kirito.ichiji`. Separately installed QA packages let the device tests use fresh app data.
+
+The applied-state captures use an isolated DataStore record. The matching Ink selection shows Applied ✓. Selecting Paper enables Apply wallpaper and the daily card still names Ink. These captures preserve the phone's actual lock-screen wallpaper. The Motorola captures also cover an edge-back gesture, and the animator scale was restored to 1.0 after the slowed route captures.

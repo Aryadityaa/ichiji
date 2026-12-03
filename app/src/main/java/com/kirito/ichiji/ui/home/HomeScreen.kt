@@ -1,17 +1,11 @@
 package com.kirito.ichiji.ui.home
 
-import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -20,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -29,86 +22,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kirito.ichiji.R
-import com.kirito.ichiji.ui.components.GlassCard
-import com.kirito.ichiji.ui.components.KanjiContent
-import com.kirito.ichiji.ui.learning.StudyButton
+import com.kirito.ichiji.data.WallpaperStyle
+import com.kirito.ichiji.ui.settings.label
+import com.kirito.ichiji.ui.settings.formattedLocalTime
+import java.time.ZoneId
+import com.kirito.ichiji.ui.components.PastelCard
 
 @Composable
-internal fun HomeScreen(
-    viewModel: DailyKanjiViewModel,
-    dueToday: Int?,
-    openSettings: () -> Unit,
-    openBrowse: () -> Unit,
-    openSearch: () -> Unit,
-    openBookmarks: () -> Unit,
-    openDetail: (String) -> Unit,
-    openReview: () -> Unit,
-    openQuiz: () -> Unit,
-    openProgress: () -> Unit
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val selection = state.selection
-    val kanji = selection?.kanji
-    ReportDrawnWhen { selection != null || state.failed }
-    Column(
-        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Text(
-            stringResource(R.string.today_title),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium
-        )
-        GlassCard(
-            modifier = Modifier.fillMaxWidth(),
-            onClickLabel = stringResource(R.string.open_kanji_detail),
-            onClick = kanji?.let { { openDetail(it.literal) } }
-        ) {
-            if (kanji != null) {
-                KanjiContent(kanji, large = true, modifier = Modifier.fillMaxWidth())
-            } else {
-                val status = when {
-                    state.failed -> R.string.catalog_error
-                    selection == null -> R.string.catalog_loading
-                    else -> R.string.daily_empty
-                }
-                Text(stringResource(status), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            }
-        }
-        WallpaperControls(viewModel, canApply = kanji != null)
-        StudyButton(stringResource(R.string.settings_title), onClick = openSettings)
-        GlassCard(Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (dueToday != null) {
-                    Text(
-                        pluralStringResource(R.plurals.reviews_due_today, dueToday, dueToday),
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-                StudyButton(stringResource(R.string.review_title), onClick = openReview)
-                StudyButton(stringResource(R.string.quiz_title), onClick = openQuiz)
-                StudyButton(stringResource(R.string.progress_title), onClick = openProgress)
-            }
-        }
-        Button(onClick = openBrowse, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.browse_all))
-        }
-        StudyButton(stringResource(R.string.search_title), onClick = openSearch)
-        StudyButton(stringResource(R.string.bookmarks_title), onClick = openBookmarks)
-        WidgetGuide()
-    }
-}
-
-@Composable
-private fun WallpaperControls(viewModel: DailyKanjiViewModel, canApply: Boolean) {
+internal fun WallpaperControls(viewModel: DailyKanjiViewModel, savedStyle: WallpaperStyle) {
     val enabled by viewModel.wallpaperEnabled.collectAsStateWithLifecycle()
     val busy by viewModel.wallpaperBusy.collectAsStateWithLifecycle()
     val message by viewModel.wallpaperMessage.collectAsStateWithLifecycle()
     val automaticMessage by viewModel.automaticWallpaperMessage.collectAsStateWithLifecycle()
-    GlassCard(Modifier.fillMaxWidth()) {
+    val applied by viewModel.appliedWallpaper.collectAsStateWithLifecycle()
+    PastelCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 stringResource(R.string.wallpaper_title),
@@ -129,17 +56,22 @@ private fun WallpaperControls(viewModel: DailyKanjiViewModel, canApply: Boolean)
                 Text(stringResource(R.string.wallpaper_daily_toggle), Modifier.weight(1f))
                 Switch(checked = enabled == true, onCheckedChange = null, enabled = enabled != null && !busy)
             }
-            Button(
-                onClick = viewModel::applyWallpaper,
-                enabled = canApply && !busy,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            ) {
-                Text(stringResource(R.string.wallpaper_apply_today))
+            val appliedStyle = WallpaperStyle.entries.firstOrNull { it.name == applied?.selection?.styleId }
+            if (appliedStyle != null) {
+                val label = stringResource(appliedStyle.label())
+                val time = applied?.time?.atZone(ZoneId.systemDefault())
+                val status = if (time == null) stringResource(R.string.pass3_applied_style, label)
+                    else stringResource(R.string.pass3_applied_at, label,
+                        formattedLocalTime(time.toLocalTime()))
+                Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Text(stringResource(R.string.pass3_daily_style, label))
+            } else {
+                Text(stringResource(R.string.pass3_daily_style_initial, stringResource(savedStyle.label())))
             }
             val status = when {
                 busy -> R.string.wallpaper_working
                 message != null && message != R.string.wallpaper_applied -> message
-                else -> automaticMessage.takeIf { enabled == true } ?: message
+                else -> automaticMessage.takeIf { enabled == true }
             }
             if (status != null) {
                 Text(stringResource(status), Modifier.semantics { liveRegion = LiveRegionMode.Polite })

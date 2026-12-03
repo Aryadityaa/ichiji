@@ -31,6 +31,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,6 +40,8 @@ import org.junit.runner.RunWith
 class WallpaperTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before fun openHome() = compose.skipIntro()
 
     @Test
     fun homeOptInEnqueuesOneRolloverAndOptOutCancelsIt() {
@@ -57,7 +60,8 @@ class WallpaperTest {
             compose.onAllNodes(toggle and isEnabled()).fetchSemanticsNodes()
                 .any { it.config[SemanticsProperties.ToggleableState] == state }
         }
-        compose.onNodeWithText(context.getString(R.string.wallpaper_apply_today)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.redesign_wallpaper)).performClick()
+        compose.onNodeWithText(context.getString(R.string.redesign_apply)).assertExists()
         waitForSwitch(ToggleableState.Off)
         switch.performScrollTo().assertIsOff()
         try {

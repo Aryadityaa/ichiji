@@ -1,0 +1,13 @@
+Signed and shrunk release, isolated app ID, Android 16, dark theme and 85% font scale.
+
+Home scroll
+Total frames rendered: 473
+Janky frames: 33 (6.98%)
+50th percentile: 13ms
+95th percentile: 23ms
+
+Tab switches
+Total frames rendered: 702
+Janky frames: 11 (1.57%)
+50th percentile: 8ms
+95th percentile: 18ms

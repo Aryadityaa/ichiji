@@ -65,6 +65,9 @@ internal data class StudyDayEntity(@PrimaryKey val day: Long, val newCards: Int,
     fun toDomain() = StudyUsage(newCards, reviews)
 }
 
+@Entity(tableName = "chart_day")
+internal data class ChartDayEntity(@PrimaryKey val day: Long, val learned: Int)
+
 internal enum class StudyWrite { SAVED, MASTERY_CHANGED, SKIPPED }
 
 @Dao
@@ -77,6 +80,13 @@ internal abstract class LearningDao {
 
     @Query("SELECT * FROM study_day WHERE day = :day")
     abstract fun observeUsage(day: Long): Flow<StudyDayEntity?>
+
+    @Query("SELECT * FROM chart_day")
+    abstract fun observeChartDays(): Flow<List<ChartDayEntity>>
+
+    @Query("INSERT OR REPLACE INTO chart_day (day, learned) VALUES (:day, " +
+        "COALESCE((SELECT learned FROM chart_day WHERE day = :day), 0) + 1)")
+    protected abstract suspend fun addLearned(day: Long)
 
     @Query("SELECT day FROM study_day WHERE newCards > 0 OR reviews > 0")
     abstract fun observeStudyDays(): Flow<List<Long>>
@@ -136,6 +146,7 @@ internal abstract class LearningDao {
         val next = SrsScheduler.schedule(current, rating, fixedClock)
         val updatedUsage = usage.after(current.status)
         saveState(next.toEntity(literal))
+        if (current.status == LearningStatus.NEW) addLearned(today.toEpochDay())
         saveUsage(StudyDayEntity(today.toEpochDay(), updatedUsage.newCards, updatedUsage.reviews))
         return if ((current.status == LearningStatus.MASTERED) != (next.status == LearningStatus.MASTERED)) {
             StudyWrite.MASTERY_CHANGED
@@ -145,10 +156,11 @@ internal abstract class LearningDao {
     }
 
     @Transaction
-    open suspend fun markKnown(literal: String): StudyWrite {
+    open suspend fun markKnown(literal: String, today: LocalDate = LocalDate.now()): StudyWrite {
         val current = state(literal)?.toDomain() ?: LearningState()
         if (current.status == LearningStatus.MASTERED && current.nextReview == null) return StudyWrite.SKIPPED
         saveState(current.copy(status = LearningStatus.MASTERED, nextReview = null).toEntity(literal))
+        if (current.status == LearningStatus.NEW) addLearned(today.toEpochDay())
         return if (current.status == LearningStatus.MASTERED) StudyWrite.SAVED else StudyWrite.MASTERY_CHANGED
     }
 }
@@ -168,13 +180,19 @@ internal val Migration1To2 = object : Migration(1, 2) {
     }
 }
 
+internal val Migration2To3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS chart_day (day INTEGER NOT NULL PRIMARY KEY, learned INTEGER NOT NULL)")
+    }
+}
+
 internal class LearningStore @Inject constructor(
     database: KanjiDatabase,
     catalog: KanjiRepository,
     activeLevels: ActiveLevelSettings,
     calendar: LocalCalendar,
     @ApplicationContext context: Context,
-    settings: AppSettings = AppSettings(context)
+    private val settings: AppSettings = AppSettings(context)
 ) {
     private val dao = database.learningDao()
     private val limits = settings.limits
@@ -191,9 +209,21 @@ internal class LearningStore @Inject constructor(
         StudyOverview(cards, state, levels, date, usage, caps)
     }.flowOn(Dispatchers.Default)
 
-    val streaks = combine(dao.observeStudyDays(), calendar.dates, ::studyStreaks)
+    val activity = combine(dao.observeStudyDays(), settings.writingDays) { graded, writing ->
+        (graded + writing).distinct().map(LocalDate::ofEpochDay)
+    }.flowOn(Dispatchers.Default)
+
+    val chartHistory = dao.observeChartDays()
+        .map { rows -> rows.associate { LocalDate.ofEpochDay(it.day) to it.learned } }
+        .flowOn(Dispatchers.Default)
+
+    val streaks = combine(activity, calendar.dates) { dates, today ->
+        studyStreaks(dates.map(LocalDate::toEpochDay), today)
+    }
         .distinctUntilChanged()
         .flowOn(Dispatchers.Default)
+
+    suspend fun recordWriting() = settings.recordWriting(LocalDate.now())
 
     suspend fun rate(literal: String, rating: ReviewRating): StudyWrite =
         dao.rate(literal, rating, Clock.systemDefaultZone(), limits.first())

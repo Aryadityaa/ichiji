@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-03 · UI polish pass 3
+
+- Wallpaper remembers the actual applied style and shows an Apply action as soon as the preview selection differs. Daily wallpaper updates use the last applied style.
+- Redesigned Minimal and added Sakura Night, Aurora, Moonrise, Torii Dawn, Zen Garden, Seigaiha Waves and Bamboo Mist. Swipe between phone previews or pick styles from the thumbnail strip.
+- Onboarding keeps setup fields within the screen and scrolls above the keyboard.
+- Profile now opens individual preference sheets, Study settings, Backup and restore, Bookmarks, the widget guide and About.
+- Navigation has consistent tab and screen motion, predictive back and immersive practice screens that hide the bottom bar.
+
+## 2026-12-03 · UI polish pass 2
+
+- Home puts the date and seven days of recorded study above a larger daily kanji. The card shows a bookmark, readings, stroke playback and details. Browse all kanji is on Learn.
+- Profile groups its options with individual icons and current values for reminders, language and theme. Settings uses the same icon set.
+- Writing has one title, a progress counter, a reading prompt, optional guide, smoother ink and a session summary. Onboarding gives its artwork more space and pins the actions above the system bars.
+- Navigation uses one sliding tab pill, directional route transitions, predictive back feedback and a shared Home-to-Detail card. Custom transitions respect the Android animation setting.
+
+## 2026-12-03 · UI polish pass
+
+- Sharper, heavier text with more line space and tab labels that grow at larger font settings.
+- Swipable onboarding with bottom controls, a larger daily kanji, per-level Home counts, and grouping for Settings.
+- Motion for navigation, card feedback, progress, and Review, with reduced motion and system haptics respected.
+
+## 2026-12-03 · Iteration 9
+
+- Added the pastel theme, five tabs, first-launch setup and a local profile.
+- Redesigned the daily card and details, with quick stroke playback, a yesterday review and a direct lock-screen action.
+- Added four illustrated wallpaper styles with a live preview and retained daily updates.
+- Added freehand kanji practice and five-question mixed quizzes. Completed writing sessions contribute to streaks without changing the review schedule.
+- Added study charts and a weekly consistency ring. New chart history starts with activity recorded after the update.
+
 ## 2026-12-03 · Iteration 8
 
 - Added a smaller, signed release build and guidance in Home for late wallpaper, widget, and notification updates.

@@ -1,0 +1,13 @@
+Updated debug build on Motorola Edge 50 Pro, dark, 85% font scale.
+
+Home scroll
+Total frames rendered: 101
+Janky frames: 23 (22.77%)
+50th percentile: 13ms
+95th percentile: 150ms
+
+Tab switches
+Total frames rendered: 336
+Janky frames: 27 (8.04%)
+50th percentile: 8ms
+95th percentile: 29ms

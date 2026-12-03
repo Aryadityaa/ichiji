@@ -1,6 +1,9 @@
 package com.kirito.ichiji.ui.learning
 
+import com.kirito.ichiji.ui.motion.*
+
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import com.kirito.ichiji.ui.components.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,7 +45,7 @@ import com.kirito.ichiji.domain.QuizAvailability
 import com.kirito.ichiji.domain.QuizMode
 import com.kirito.ichiji.domain.QuizType
 import com.kirito.ichiji.domain.ReviewRating
-import com.kirito.ichiji.ui.components.GlassCard
+import com.kirito.ichiji.ui.components.PastelCard
 import com.kirito.ichiji.ui.components.KanjiContent
 import com.kirito.ichiji.ui.components.LevelChips
 import com.kirito.ichiji.ui.theme.kanjiTypography
@@ -47,6 +55,7 @@ internal fun ReviewScreen(viewModel: StudyViewModel) {
     val load by viewModel.load.collectAsStateWithLifecycle()
     val session by viewModel.review.collectAsStateWithLifecycle()
     val action by viewModel.action.collectAsStateWithLifecycle()
+    val haptic = rememberLightHaptic()
     StudyPage(session?.card?.literal) {
         StudyError(action)
         val current = session
@@ -61,12 +70,13 @@ internal fun ReviewScreen(viewModel: StudyViewModel) {
                 )
             }
             card == null -> {
-                GlassCard(Modifier.fillMaxWidth()) {
+                PastelCard(Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (current.ratings.isEmpty()) {
                             StudyStatus(stringResource(R.string.study_empty))
                         } else {
                             val count = current.ratings.size
+                            CompletionMark()
                             StudyStatus(pluralStringResource(R.plurals.review_summary, count, count))
                             ReviewRating.entries.forEach { rating ->
                                 Text(stringResource(
@@ -81,8 +91,13 @@ internal fun ReviewScreen(viewModel: StudyViewModel) {
                 StudyButton(stringResource(R.string.study_done), !action.busy, viewModel::resetReview)
             }
             else -> {
-                GlassCard(Modifier.fillMaxWidth()) {
-                    if (current.revealed) {
+                val angle by animateFloatAsState(if (current.revealed) 180f else 0f,
+                    tween(motionMillis(Motion.Slow, LocalPolishMotion.current), easing = Motion.Emphasized), label = "reveal")
+                PastelCard(Modifier.fillMaxWidth().graphicsLayer {
+                    rotationY = if (angle < 90f) angle else angle - 180f
+                    cameraDistance = 12f * density
+                }) {
+                    if (current.revealed && angle >= 90f) {
                         KanjiContent(card, large = true, modifier = Modifier.fillMaxWidth()
                             .semantics { liveRegion = LiveRegionMode.Polite })
                     } else {
@@ -92,6 +107,7 @@ internal fun ReviewScreen(viewModel: StudyViewModel) {
                 if (current.revealed) {
                     ReviewRating.entries.forEach { rating ->
                         StudyButton(stringResource(rating.label), !action.busy) {
+                            haptic()
                             viewModel.rate(card.literal, rating)
                         }
                     }
@@ -109,7 +125,7 @@ internal fun ReviewScreen(viewModel: StudyViewModel) {
 }
 
 @Composable
-internal fun QuizScreen(viewModel: StudyViewModel) {
+internal fun QuizScreen(viewModel: StudyViewModel, preferred: QuizType? = null) {
     val load by viewModel.load.collectAsStateWithLifecycle()
     val quiz by viewModel.quiz.collectAsStateWithLifecycle()
     val action by viewModel.action.collectAsStateWithLifecycle()
@@ -125,7 +141,7 @@ internal fun QuizScreen(viewModel: StudyViewModel) {
                 if (overview == null) StudyLoadMessage(load)
                 else {
                     val level = selectedLevel ?: JlptLevel.entries.first { it in overview.activeLevels }
-                    QuizSetup(level, !action.busy, onSelectLevel = { selectedLevel = it }) { type ->
+                    QuizSetup(level, !action.busy, preferred, onSelectLevel = { selectedLevel = it }) { type ->
                         viewModel.startQuiz(type, level, QuizMode.SCHEDULED)
                     }
                 }
@@ -136,7 +152,7 @@ internal fun QuizScreen(viewModel: StudyViewModel) {
                     QuizAvailability.NothingDue -> R.string.quiz_nothing_due
                     QuizAvailability.NoEligible -> R.string.quiz_no_eligible
                 }
-                GlassCard(Modifier.fillMaxWidth()) { StudyStatus(stringResource(message)) }
+                PastelCard(Modifier.fillMaxWidth()) { StudyStatus(stringResource(message)) }
                 if (state.reason == QuizAvailability.LimitReached) {
                     StudyButton(stringResource(R.string.quiz_practice_anyway), load.overview != null && !action.busy) {
                         viewModel.startQuiz(state.type, state.level, QuizMode.PRACTICE)
@@ -147,13 +163,13 @@ internal fun QuizScreen(viewModel: StudyViewModel) {
             session != null && question == null -> {
                 val summary = if (session.answered == 0) stringResource(R.string.quiz_queue_changed)
                 else stringResource(R.string.quiz_summary, session.correct, session.answered)
-                GlassCard(Modifier.fillMaxWidth()) { StudyStatus(summary) }
+                PastelCard(Modifier.fillMaxWidth()) { StudyStatus(summary) }
                 StudyButton(stringResource(R.string.study_done), !action.busy, viewModel::resetQuiz)
             }
             session != null && question != null -> {
                 Text(stringResource(session.type.label), Modifier.semantics { heading() })
                 if (session.mode == QuizMode.PRACTICE) Text(stringResource(R.string.quiz_practice_label))
-                GlassCard(Modifier.fillMaxWidth()) {
+                PastelCard(Modifier.fillMaxWidth()) {
                     if (question.prompt == question.kanji.literal) {
                         StudyGlyph(question.prompt)
                     } else {
@@ -165,7 +181,7 @@ internal fun QuizScreen(viewModel: StudyViewModel) {
                         StudyButton(option, !action.busy) { viewModel.answer(question.kanji.literal, option) }
                     }
                 } else {
-                    GlassCard(Modifier.fillMaxWidth()) {
+                    PastelCard(Modifier.fillMaxWidth()) {
                         StudyStatus(
                             if (session.selected == question.correct) stringResource(R.string.quiz_correct, question.correct)
                             else stringResource(R.string.quiz_incorrect, question.correct)
@@ -187,10 +203,11 @@ internal fun QuizScreen(viewModel: StudyViewModel) {
 private fun QuizSetup(
     level: JlptLevel,
     enabled: Boolean,
+    preferred: QuizType?,
     onSelectLevel: (JlptLevel) -> Unit,
     start: (QuizType) -> Unit
 ) {
-    GlassCard(Modifier.fillMaxWidth()) {
+    PastelCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.quiz_level), Modifier.semantics { heading() })
             LevelChips(
@@ -200,7 +217,7 @@ private fun QuizSetup(
             )
         }
     }
-    QuizType.entries.forEach { type ->
+    (preferred?.let(::listOf) ?: QuizType.entries).forEach { type ->
         StudyButton(stringResource(type.label), enabled) { start(type) }
     }
 }
@@ -210,7 +227,7 @@ internal fun ProgressScreen(viewModel: StudyViewModel) {
     val load by viewModel.load.collectAsStateWithLifecycle()
     val streakLoad by viewModel.streaks.collectAsStateWithLifecycle()
     StudyPage {
-        GlassCard(Modifier.fillMaxWidth()) {
+        PastelCard(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(R.string.streak_title),
@@ -229,7 +246,7 @@ internal fun ProgressScreen(viewModel: StudyViewModel) {
         val levels = load.overview?.progress()
         if (levels == null) StudyLoadMessage(load)
         levels?.forEach { progress ->
-            GlassCard(Modifier.fillMaxWidth()) {
+            PastelCard(Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         stringResource(R.string.jlpt_level, progress.level.number),
@@ -267,7 +284,7 @@ internal fun KnownKanjiControl(viewModel: StudyViewModel, literal: String) {
 private fun StudyPage(card: String? = null, content: @Composable ColumnScope.() -> Unit) {
     val scroll = key(card) { rememberScrollState() }
     Column(
-        Modifier.widthIn(max = 640.dp).fillMaxWidth()
+        Modifier.widthIn(max = 600.dp).fillMaxWidth()
             .verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -277,9 +294,7 @@ private fun StudyPage(card: String? = null, content: @Composable ColumnScope.() 
 
 @Composable
 internal fun StudyButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-        Text(label, textAlign = TextAlign.Center)
-    }
+    PrimaryButton(label, enabled, action = onClick)
 }
 
 @Composable
@@ -289,7 +304,7 @@ private fun StudyError(action: StudyAction) {
 
 @Composable
 private fun StudyLoadMessage(load: StudyLoad) {
-    StudyStatus(stringResource(if (load.failed) R.string.study_load_failed else R.string.catalog_loading))
+    if (load.failed) EmptyState(stringResource(R.string.study_load_failed)) else LoadingState()
 }
 
 @Composable
@@ -316,6 +331,7 @@ private val ReviewRating.label: Int get() = when (this) {
 }
 
 private val QuizType.label: Int get() = when (this) {
+    QuizType.MIXED -> R.string.redesign_mixed
     QuizType.KANJI_TO_MEANING -> R.string.quiz_kanji_meaning
     QuizType.KANJI_TO_READING -> R.string.quiz_kanji_reading
     QuizType.MEANING_TO_KANJI -> R.string.quiz_meaning_kanji

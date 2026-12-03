@@ -72,9 +72,47 @@
 - [ ] Verify live idle, reboot, notification delivery, and lock-screen wallpaper updates on the phone.
 - [ ] Prepare Play Store listing assets for publication.
 
+## Iteration 9 · UI redesign
+
+- [x] Add the pastel design system, five tabs, Profile and first-launch setup.
+- [x] Redesign Home, kanji detail, Learn, Wallpaper and Progress and preserve access to existing tools.
+- [x] Add writing practice, mixed quizzes and chart history with a Room migration and exported schema.
+- [x] Add JVM and Android test coverage for the new routes, preview, settings and migration.
+- [x] Run the Iteration 9 functional instrumentation suite on the Motorola Edge 50 Pro.
+- [ ] Complete the remaining hands-on phone smoke checks.
+
+## UI polish pass
+
+- [x] Explicit variable-font weights, scalable text and flexible tab height.
+- [x] Swipable onboarding, roomier Home and structured Settings.
+- [x] Shared controls, reduced-motion handling and Android layout tests.
+- [x] Capture the 28 device screenshots, measure scrolling, and smoke-test the signed and minified release.
+- [ ] Follow up on Settings scroll tail frame time, full landscape and manual TalkBack checks.
+
 ## Later extras
 
 - [ ] Select and attribute an example vocabulary source, then show up to two sourced examples on kanji details.
 - [ ] Radical and mnemonic breakdown, streak widget and review reminders.
 - [ ] Share as image, additional wallpaper templates and vocabulary per kanji.
 - [ ] Achievements and optional cloud sync.
+
+## UI polish pass 2
+
+- [x] Implement the Home, Profile, Writing, Onboarding and shared UI polish.
+- [x] Add UI regression coverage for layout order, icon assignment, text scaling and reduced motion.
+- [x] Verify the back-edge gesture returns Detail to Home.
+- [ ] Finish the manual TalkBack, haptics, and canceled predictive-back walkthrough.
+- [x] Capture light and dark device comparisons and measure Home scroll and tab-switch jank.
+- [x] Verify the signed release tab-switch sample is below 5% jank.
+- [ ] Bring Home scroll below 5% janky frames in a repeatable phone run.
+
+## UI polish pass 3
+
+- [x] Derive wallpaper status from the applied selection and keep style selection in the Wallpaper tab.
+- [x] Render and benchmark eleven deterministic wallpaper styles.
+- [x] Synchronize wallpaper carousel and rendered thumbnails.
+- [x] Fix onboarding page measurement and swipe motion.
+- [x] Split Profile settings into dedicated sheets and screens.
+- [x] Consolidate navigation motion and verify on the Motorola.
+- [x] Run debug and signed release builds, JVM tests, lint and the connected suite.
+- [ ] Check the actual lock-screen crop, live overnight updates and TalkBack speech on the phone.

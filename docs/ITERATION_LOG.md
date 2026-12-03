@@ -1,5 +1,64 @@
 # Iteration log
 
+## 2026-12-03 · UI polish pass 3
+
+**Goal** — Correct the Motorola wallpaper, onboarding and Learn issues and reorganise Profile without changing learning rules or backup contents.
+
+**Completed** — Saved wallpaper application identity and time in preferences. Made the apply state selection-aware and moved all style selection to a phone pager and rendered thumbnail strip. Redrew Minimal and added seven original Canvas styles. Split Profile into dedicated preferences, study, data and app destinations. Constrained onboarding and kept the keyboard inset local to setup. Centralised the navigation and bottom-bar motion in a Navigation Compose host.
+
+**Root causes** — The wallpaper button used the last success message as its state, independent of the selected style, current kanji and effective date. Onboarding showed footer actions for the pager's nearest page during an unfinished swipe, and translated illustration layers could spill across an unclipped page. The outer insets also consumed the setup keyboard inset. Learn changed the scaffold chrome during route changes while moving transparent destinations, with nested entrance effects on some pushed screens.
+
+**Files touched** — `AppSettings.kt`, `DailyKanji.kt`, `WallpaperUpdate.kt`, `data/wallpaper/`, `DailyKanjiViewModel.kt`, `HomeScreen.kt`, `IchijiScreen.kt`, `CatalogScreen.kt`, `StudyScreens.kt`, `Motion.kt`, `DailyPages.kt`, `Dashboard.kt`, `WallpaperPage.kt`, `WritingPage.kt`, `ui/settings/`, `Theme.kt`, `strings.xml`, `pass3_strings.xml`, `app/build.gradle.kts` and `gradle/libs.versions.toml`. Added `NavigationMotionTest`, `WallpaperButtonStateTest`, `WallpaperSelectionTest`, `WallpaperStyleRenderTest` and `OnboardingSwipeTest`. Updated Profile, catalog, release-flow and application-ID tests, the seven pass 3 docs and the [Motorola captures](screenshots/pass3).
+
+**Verification** — `assembleDebug`, `assembleRelease`, `test` and `lintDebug` passed. The signed R8 APK verified and both standard APKs retain `com.kirito.ichiji`. All 46 JVM tests and all 35 connected tests passed on the Motorola Edge 50 Pro (Android 16). The connected tests used an isolated installation. Lint reported zero errors and 46 warnings. Eleven styles passed the real Canvas luminance and determinism check. The signed phone build also rendered all eleven full-size previews and restored all four legacy style selections after process restarts. An edge swipe returned to Home from kanji details. The 5× route inspection finished with the animator scale restored to 1.0. The [testing guide](TESTING.md#ui-polish-pass-3) records their measured times.
+
+**Known gaps** — Actual Motorola lock-screen crop, live rollover and TalkBack speech need a phone smoke test. The Canvas checks run as Android instrumentation. The interactive profile sheets use Material 3's built-in drag motion. The supplied screenshots show the layout faults. The captured carousel and rearranged Profile reflect the requested changes.
+
+**Next** — Apply two real lock-screen designs, check the Motorola clock and crop, then repeat the live rollover and TalkBack checks in [TESTING.md](TESTING.md#ui-polish-pass-3).
+
+## 2026-12-03 · UI polish pass 2
+
+**Goal** — Bring the Home, Profile, Writing and Onboarding screens into the same pastel design, and apply the layout and motion conventions to the surrounding routes.
+
+**Completed** — Replaced the shared three-line Settings icon with row-specific Material Symbols. Made the writing target an optional 12% guide, replaced solid crosshairs with dashes, smoothed user ink and added a session summary. Rebuilt the Home stack around a full-width kanji hero and seven recorded study days. Grouped Profile, moved Browse to Learn, improved onboarding space and added Compose navigation and press motion.
+
+**Files touched** — Compose screen host, Dashboard, writing and onboarding, detail and study UI, shared controls, theme, motion and Settings, along with the manifest, strings, vector drawable resources, attribution, UI tests and design documents.
+
+**Verification** — Debug and signed R8 release builds, 43 JVM tests, lint, and 29 isolated functional connected tests passed. The regular package ID test passed separately. Captured and compared light and dark screens on the Motorola. See the [device checks](TESTING.md#ui-polish-pass-2-checks) and [comparison captures](screenshots/pass2/README.md).
+
+**Known gaps and next steps** — Complete the manual TalkBack, haptic and canceled back-edge walkthrough. The writing queue still uses the existing selection, so an eligible set smaller than eight retains its true denominator. The warmed signed release measured 6.98% Home-scroll jank and 1.57% tab-switch jank. Home still exceeds the target. See the captures for the differences from the mockup.
+
+## 2026-12-03 · UI polish pass
+
+**Goal** — Fix text clipping and match the structure and visual hierarchy of the reference while preserving the existing app flows.
+
+**Completed** — Set explicit Nunito weights, provide room for descenders and let tab labels wrap in a content-height navigation bar. Rebuilt onboarding as a four-page pager with a pinned footer. Reworked Home’s hierarchy and real catalog progress, grouped Settings around existing preferences, and added layered dark surfaces. Shared controls provide semantic feedback, motion, and light haptics. Review now animates the reveal, advance, and session summary. Kept data, schema, backup, wallpaper and widget behavior within their existing implementations.
+
+**Files touched** — Compose theme and type, shared cards and motion, route scaffold and tab bar, onboarding and dashboard, catalog and study views, Settings and notification controls, string resources, Android typography and navigation tests, the reduced-motion unit test, and the design and testing documents.
+
+**Verification** — Debug and signed release builds, 42 JVM tests, and lint passed. Lint reported zero errors and 26 warnings. Gradle ran 26 functional tests on the Motorola Edge 50 Pro (Android 16) using an isolated application ID. APK manifest inspection checked the regular application ID. Signature verification passed, R8 produced a mapping, and an isolated signed and minified copy opened Home and a bundled kanji detail. Captured 28 [before and after PNGs](screenshots/ui-polish/README.md) and recorded the [scroll samples](TESTING.md#ui-polish-device-results).
+
+**Known gaps** — Settings had higher p95 frame time after the polish in the initial sample and warmed repetitions. The detail transition uses a scale and fade on the arriving route. The sticky Settings header does not collapse on scroll. Manual TalkBack and landscape walkthroughs remain open. The app uses real catalog glyphs, local profile data and real study history, so those values and visuals differ from the reference.
+
+**Next** — Repeat the phone checks at large font sizes with real study history, especially TalkBack navigation and landscape.
+
+## 2026-12-03 · Iteration 9
+
+**Goal** — Replace the in-app glass style with the attached pastel design and add the onboarding, writing and progress flows.
+
+**Completed** — Built the shared Material 3 theme and five saveable tabs. Added setup and a local profile, a dashboard with real catalog and study data, redesigned details, a shared wallpaper preview and four code-generated scenes, Learn shortcuts and a mixed quiz, freehand writing with undo and stroke-order overlay, and period charts with a consistency ring. Kept the existing study, catalog, backup and widget routes reachable. Room v3 adds a history table with no backfill. Wallpaper, widget and reminder scheduling continue through the existing coordinators.
+
+**Files touched** — Compose navigation and screens, theme and type, vector scenery, DataStore and Room history, quiz and writing domain code, widget and notification palette resources, string resources, the Nunito font and OFL notice, the exported Room 3 schema, JVM and Android tests, and iteration documentation.
+
+**Verification** — `assembleDebug`, `test`, `lintDebug`, and `assembleDebugAndroidTest` passed. All 41 JVM tests passed. Lint reported zero errors and 19 warnings. Seed verification confirmed all 2,211 kanji. The debug APK was 20,794,174 bytes, down 339,601 bytes from the Iteration 8 debug build. Nunito accounts for 276,932 uncompressed font bytes. No Android device was connected for instrumentation.
+
+**Device follow-up** — The first connected run on the Motorola Edge 50 Pro exposed a missing bottom navigation bar. The Compose host now attaches the bar on the five tab roots, and the catalog tests target the redesigned controls. All 25 functional instrumentation tests passed through both AndroidJUnitRunner and Gradle's `connectedDebugAndroidTest` on Android 16. The test copy used a temporary application ID to preserve the installed app and its data. The fixed-ID assertion was checked on the regular APK manifest.
+
+**Known gaps** — TalkBack and actual lock-screen cropping still need hands-on verification. The bundled catalog supplies kana but no romaji, school grade or Jōyō classification fields. Detail shows bundled kana and omits the type tile. Yesterday’s pick uses the effective previous date and the current eligible pool. The existing progress JSON excludes profile preferences, writing dates and chart history.
+
+**Next** — Run the [phone smoke test](TESTING.md#iteration-9-phone-smoke-test) and repeat the Iteration 8 release checks with the v2→v3 upgrade, new routes, off-main rendering, font and illustrations. Refresh signed-artifact sizes and profile measurements when building a new release.
+
+
 ## 2026-12-03 · Iteration 8
 
 **Goal** — Verify Ichiji's main flows, improve measured performance, and make a signed offline release.

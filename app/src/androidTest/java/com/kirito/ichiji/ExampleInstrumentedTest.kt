@@ -19,6 +19,7 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.kirito.ichiji", appContext.packageName)
+        val expected = InstrumentationRegistry.getArguments().getString("expectedApplicationId", "com.kirito.ichiji")
+        assertEquals(expected, appContext.packageName)
     }
 }

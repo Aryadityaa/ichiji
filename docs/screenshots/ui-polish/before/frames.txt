@@ -1,0 +1,30 @@
+before light home
+Total frames rendered: 0
+Janky frames: 0 (0.00%)
+50th percentile: 4950ms
+95th percentile: 4950ms
+before light progress
+Total frames rendered: 0
+Janky frames: 0 (0.00%)
+50th percentile: 4950ms
+95th percentile: 4950ms
+before light settings
+Total frames rendered: 250
+Janky frames: 27 (10.80%)
+50th percentile: 11ms
+95th percentile: 24ms
+before light settings warmed trial 1
+Total frames rendered: 178
+Janky frames: 82 (46.07%)
+50th percentile: 16ms
+95th percentile: 31ms
+before light settings warmed trial 2
+Total frames rendered: 238
+Janky frames: 34 (14.29%)
+50th percentile: 12ms
+95th percentile: 17ms
+before light settings warmed trial 3
+Total frames rendered: 263
+Janky frames: 17 (6.46%)
+50th percentile: 11ms
+95th percentile: 14ms

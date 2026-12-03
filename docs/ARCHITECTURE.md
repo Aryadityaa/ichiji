@@ -62,8 +62,31 @@ Ichiji uses a single Android app module with Kotlin, Compose and Material 3. The
 - Home signals fully drawn when daily selection reaches a loaded, empty, or error state. The 2,211-kanji seed and Room schema v2 are unchanged.
 - Browse, search and bookmark rows use the shared translucent gradient without per-row backdrop blur. Stationary cards can still blur the backdrop on Android 12 and later.
 
+## Iteration 9
+
+- The Compose root has five saveable tabs with scoped scroll state and shared detail and Settings routes. Deep links still open the shared detail. A single pastel Material 3 theme replaces backdrop blur in the app.
+- The wallpaper renderer generates four vector-based scenes. The preview calls that renderer on the I/O dispatcher and places current clock information over the output. WorkManager and Glance retain their scheduling and daily selection.
+- Room schema v3 adds a daily chart count with no historical backfill. Writing completion days are local preferences and join graded study days for streaks and consistency. Progress backup remains version 1.
+
+## UI polish pass
+
+- The shared component layer owns text-safe rows, tonal cards, progress and choices. The screen host owns inset-aware chrome, tab selection and incoming route motion. Onboarding uses Foundation's horizontal pager.
+- The theme observes Android motion settings while composition is active. UI state continues to come from the existing ViewModels, with no schema, data or scheduling changes.
+
+## UI polish pass 2
+
+- The Compose screen host uses a saveable tab and route state with AnimatedContent, predictive back feedback and shared bounds for the Home hero and kanji detail. Insets belong to the scaffold and navigation bar. Home uses the existing study activity feed for streak dots and a stable scroll state for the tab.
+- Writing keeps its existing selection and completion path. Guide visibility and drawing feedback live in the composable. Shared UI motion tokens and system scale observation live under `ui/motion`.
+
 ## Planned boundaries
 
 - `ui` uses Compose and MVVM. ViewModels call domain use cases and expose observable screen state with Kotlin Flow.
 - `domain` owns learning models, repository contracts, daily selection and review scheduling. Keep Android and persistence types outside this layer.
 - `data` implements repository contracts using Room for the seeded kanji catalog and learning progress, and Preferences DataStore for settings. Hilt wires implementations at the Android boundary.
+
+## UI polish pass 3
+
+- The wallpaper coordinator serialises manual and automatic applications. Preferences DataStore records the style ID, kanji literal, effective daily date and application time atomically after WallpaperManager succeeds. The previous deduplication record supplies an upgrade fallback for older installs. Scheduled application resolves the same daily kanji and takes its style from the last successful application, with the saved selection as the first-run fallback.
+- The Wallpaper tab uses its pager selection to derive the apply state against the persisted application metadata and the displayed kanji’s date. A single deterministic renderer draws the lock-screen image, selected phone preview and thumbnail sizes.
+- Navigation Compose owns saved destinations, tab state, push, pop and predictive back. A route surface owns its background and top bar, while the bottom bar stays outside transitions and leaves only for immersive flows. The activity continues to deliver existing detail intents.
+- Profile preference sheets read the existing ViewModel flows. Study settings keeps the JLPT levels, daily change time and limits in their existing stores. Backup and restore stores the last-export timestamp in preferences after a successful write. The progress JSON payload and Room schema are unchanged.

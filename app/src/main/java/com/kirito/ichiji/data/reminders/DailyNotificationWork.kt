@@ -141,6 +141,7 @@ internal class DailyNotificationWork @Inject constructor(
         val meaning = kanji.displayMeanings().firstOrNull() ?: context.getString(R.string.meaning_unavailable)
         val notification = NotificationCompat.Builder(context, ChannelId)
             .setSmallIcon(R.drawable.ic_daily_kanji_notification)
+            .setColor(0xff41796c.toInt())
             .setContentTitle(context.getString(R.string.daily_notification_kanji, kanji.literal))
             .setContentText(meaning)
             .setStyle(NotificationCompat.BigTextStyle().bigText(meaning))

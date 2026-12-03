@@ -17,7 +17,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.map
 
 internal val Context.ichijiSettings by preferencesDataStore(name = "ichiji_settings")
-private val ActiveLevelsKey = stringSetPreferencesKey("active_jlpt_levels")
+internal val ActiveLevelsKey = stringSetPreferencesKey("active_jlpt_levels")
 
 private class DataStoreActiveLevels(context: Context) : ActiveLevelSettings {
     private val store = context.ichijiSettings

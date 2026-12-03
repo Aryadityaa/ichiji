@@ -97,7 +97,7 @@ internal abstract class DailyKanjiWidget : GlanceAppWidget() {
     }
 }
 
-private val ink = ColorProvider(day = Color(0xFF182A45), night = Color(0xFFF0F4FF))
+private val ink = ColorProvider(day = Color(0xFF233630), night = Color(0xFFF9EDF0))
 
 @Composable
 private fun WidgetContent(kanji: Kanji?) {

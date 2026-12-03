@@ -12,6 +12,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.await
 import com.kirito.ichiji.data.LocalCalendar
+import com.kirito.ichiji.data.WallpaperStyle
+import com.kirito.ichiji.domain.Kanji
 import com.kirito.ichiji.domain.WallpaperResult
 import com.kirito.ichiji.domain.dailyKanjiDate
 import com.kirito.ichiji.domain.nextWallpaperRollover
@@ -23,6 +25,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.io.IOException
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -48,6 +51,7 @@ internal class DailyWallpaperWork @Inject constructor(
     private val lock = Mutex()
     private val work = manager.getWorkInfosForUniqueWorkFlow(WorkName)
     val enabled = work.map { entries -> entries.any { !it.state.isFinished } }
+    val applied = wallpaper.applied
     val automaticResult = wallpaper.automaticResult
 
     suspend fun setEnabled(enabled: Boolean): WallpaperResult? = lock.withLock {
@@ -64,8 +68,9 @@ internal class DailyWallpaperWork @Inject constructor(
         null
     }
 
-    suspend fun applyToday(): WallpaperResult = lock.withLock {
-        wallpaper.apply(dailyKanjiDate(ZonedDateTime.now(), calendar.changeTime()), automatic = false)
+    suspend fun applyToday(kanji: Kanji? = null, style: WallpaperStyle? = null, date: LocalDate? = null): WallpaperResult = lock.withLock {
+        val appliedDate = date ?: dailyKanjiDate(ZonedDateTime.now(), calendar.changeTime())
+        wallpaper.apply(appliedDate, automatic = false, selected = kanji, selectedStyle = style)
     }
 
     suspend fun run(id: UUID, attempt: Int): Boolean = lock.withLock {

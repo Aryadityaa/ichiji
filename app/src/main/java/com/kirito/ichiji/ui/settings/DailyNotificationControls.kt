@@ -1,5 +1,7 @@
 package com.kirito.ichiji.ui.settings
 
+import com.kirito.ichiji.ui.motion.*
+
 import android.Manifest
 import android.content.Intent
 import android.provider.Settings
@@ -30,7 +32,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kirito.ichiji.R
 import com.kirito.ichiji.data.reminders.hasNotificationPermission
-import com.kirito.ichiji.ui.components.GlassCard
+import com.kirito.ichiji.ui.components.*
 
 @Composable
 internal fun DailyNotificationControls(viewModel: SettingsViewModel) {
@@ -46,43 +48,37 @@ internal fun DailyNotificationControls(viewModel: SettingsViewModel) {
 
     val current = settings
     val enabled = current?.enabled == true
-    GlassCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SettingsHeading(R.string.daily_notification_title)
-            Row(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .toggleable(value = enabled, enabled = current != null && !busy, role = Role.Switch) { on ->
-                        viewModel.setNotificationEnabled(on)
-                        if (on && !hasNotificationPermission(context)) {
-                            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    },
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(stringResource(R.string.daily_notification_toggle), Modifier.weight(1f))
-                Switch(checked = enabled, onCheckedChange = null, enabled = current != null && !busy)
+    val haptic = rememberLightHaptic()
+    SettingsRow(
+        title = stringResource(R.string.daily_notification_toggle),
+        icon = R.drawable.symbol_notifications,
+        modifier = Modifier.toggleable(value = enabled, enabled = current != null && !busy, role = Role.Switch) { on ->
+            haptic()
+            viewModel.setNotificationEnabled(on)
+            if (on && !hasNotificationPermission(context)) {
+                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            if (current != null) {
-                SettingTimeButton(
-                    time = current.time,
-                    label = R.string.daily_notification_time,
-                    dialogTitle = R.string.daily_notification_pick_time,
-                    enabled = !busy,
-                    onChange = viewModel::setNotificationTime
-                )
-            }
-            if (enabled && !allowed) {
-                SettingsStatus(R.string.daily_notification_blocked)
-                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = {
-                    context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-                }) {
-                    Text(stringResource(R.string.daily_notification_settings))
-                }
-            }
-            if (failed) SettingsStatus(R.string.daily_notification_error)
+        },
+        trailing = { Switch(checked = enabled, onCheckedChange = null, enabled = current != null && !busy) }
+    )
+    if (current != null) {
+        SettingTimeButton(
+            time = current.time,
+            label = R.string.daily_notification_time,
+            dialogTitle = R.string.daily_notification_pick_time,
+            enabled = !busy,
+            onChange = viewModel::setNotificationTime
+        )
+    }
+    SettingsStatus(if (allowed) R.string.pass3_notifications_allowed else R.string.pass3_notifications_denied)
+    if (!allowed) {
+        TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = {
+            context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+        }) {
+            Text(stringResource(R.string.daily_notification_settings))
         }
     }
+    Text(stringResource(R.string.pass3_battery_tip))
+    if (failed) SettingsStatus(R.string.daily_notification_error)
 }
-

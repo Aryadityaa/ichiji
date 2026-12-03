@@ -23,6 +23,9 @@ class MainThreadIoTest {
     @Test
     fun homeDoesNotRunAppDiskOrDatabaseOperationsOnMainThread() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        kotlinx.coroutines.runBlocking {
+            com.kirito.ichiji.data.AppSettings(instrumentation.targetContext).finishOnboarding()
+        }
         val violations = ConcurrentLinkedQueue<Violation>()
         lateinit var originalPolicy: StrictMode.ThreadPolicy
         instrumentation.runOnMainSync {

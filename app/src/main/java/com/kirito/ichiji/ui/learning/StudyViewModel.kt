@@ -79,6 +79,16 @@ internal class StudyViewModel @Inject constructor(
         .map { StreakLoad(streaks = it) }
         .catch { emit(StreakLoad(failed = true)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, 0), StreakLoad())
+    val activity = store.activity.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val chartHistory = store.chartHistory.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    fun completeWriting() = perform {
+        store.recordWriting()
+        StudyWrite.SAVED
+    }
+
+    fun reviewKanji(card: Kanji) { _review.value = ReviewSession(listOf(card)) }
+
     private val _review = MutableStateFlow<ReviewSession?>(null)
     val review = _review.asStateFlow()
     private val _quiz = MutableStateFlow<QuizState?>(null)
